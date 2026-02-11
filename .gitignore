@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+*.log
+.env
+server/node_modules/
+client/.git/
+server/saves/
+.claude/
+.mcp.json

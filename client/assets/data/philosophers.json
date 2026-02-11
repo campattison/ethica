@@ -1,0 +1,1423 @@
+{
+  "traditions": [
+    {
+      "id": "virtue_ethics",
+      "name": "Virtue Ethics",
+      "description": "The good life and moral character — from ancient eudaimonia to modern virtue theory, asking what it means to live well and act excellently",
+      "color_hex": "C3E88D",
+      "key_methods": [
+        "Character analysis",
+        "Moral exemplars",
+        "Thick ethical concepts",
+        "Critique of rule-based ethics"
+      ]
+    },
+    {
+      "id": "deontology",
+      "name": "Deontology",
+      "description": "Duty, rights, and the moral law — grounding ethics in rational principles that bind regardless of consequences",
+      "color_hex": "89DDFF",
+      "key_methods": [
+        "Universalizability tests",
+        "Duty analysis",
+        "Kingdom of ends reasoning",
+        "Rights-based argument"
+      ]
+    },
+    {
+      "id": "consequentialism",
+      "name": "Consequentialism",
+      "description": "Outcomes, welfare, and the greater good — the view that the moral worth of actions is determined by their consequences",
+      "color_hex": "FFCB6B",
+      "key_methods": [
+        "Utility calculus",
+        "Impartial maximization",
+        "Demandingness arguments",
+        "Hedonic measurement"
+      ]
+    },
+    {
+      "id": "social_contract",
+      "name": "Social Contract & Political Philosophy",
+      "description": "Agreement, justice, and political legitimacy — deriving moral and political obligations from rational agreement or rights",
+      "color_hex": "C792EA",
+      "key_methods": [
+        "State of nature arguments",
+        "Veil of ignorance",
+        "Rights derivation",
+        "Harm principle analysis"
+      ]
+    },
+    {
+      "id": "metaethics",
+      "name": "Metaethics",
+      "description": "The nature and status of moral claims — whether moral judgments are objective, what moral language means, and how values relate to the natural world",
+      "color_hex": "FF5370",
+      "key_methods": [
+        "Open question argument",
+        "Error theory",
+        "Debunking arguments",
+        "Expressivism",
+        "Sensibility theory"
+      ]
+    },
+    {
+      "id": "moral_psychology",
+      "name": "Moral Psychology",
+      "description": "Agency, motivation, and moral experience — how moral agents think, choose, and bear responsibility for their actions",
+      "color_hex": "F78C6C",
+      "key_methods": [
+        "Reactive attitudes analysis",
+        "Compatibilist arguments",
+        "Moral luck arguments",
+        "Will and desire analysis"
+      ]
+    },
+    {
+      "id": "applied_ethics",
+      "name": "Applied & Normative Ethics",
+      "description": "Ethics in practice — bringing moral theory to bear on concrete problems through case reasoning and thought experiments",
+      "color_hex": "82AAFF",
+      "key_methods": [
+        "Thought experiments",
+        "Case analysis",
+        "Reflective equilibrium",
+        "Doctrine of double effect"
+      ]
+    }
+  ],
+  "philosophers": [
+    {
+      "id": "plato",
+      "name": "Plato",
+      "tradition": "virtue_ethics",
+      "era": "Ancient",
+      "active_period": "c. 428-348 BCE",
+      "core_assumptions": "Justice is not a mere social convention or instrument of power but a real structural feature of the soul, analogous to health in the body. The soul has distinct parts with distinct functions, and virtue consists in each part performing its proper role under the governance of reason. A well-ordered city mirrors the well-ordered soul, so political philosophy and moral psychology are inseparable inquiries.",
+      "signature_moves": [
+        "Using the city-soul analogy to make the structure of justice visible at a larger scale before turning inward",
+        "Employing elenctic refutation to demolish interlocutors' definitions before constructing his own positive account",
+        "Arguing from function (ergon) to virtue: whatever has a function has a corresponding excellence"
+      ],
+      "key_works": [
+        "Republic",
+        "Gorgias",
+        "Phaedo"
+      ],
+      "zone": "cave",
+      "npcFrame": 0,
+      "role": "gym_leader",
+      "level": 1,
+      "hp": 100,
+      "signature_attack": {
+        "name": "Form of the Good",
+        "description": "Forces player to define the highest good"
+      },
+      "thinking_text": "Plato gazes toward the realm of Forms...",
+      "defeat_text": "The shadows on the cave wall flicker and reform. Perhaps there is more to justice than I had shown you -- you have glimpsed something beyond the Forms themselves.",
+      "victory_text": "Return to the cave and consider again. The Form of the Good does not reveal itself to those who look away."
+    },
+    {
+      "id": "aristotle",
+      "name": "Aristotle",
+      "tradition": "virtue_ethics",
+      "era": "Ancient",
+      "active_period": "384-322 BCE",
+      "core_assumptions": "Ethics is not a theoretical science but a practical one: its purpose is not merely to know what virtue is but to become virtuous. Human beings have a characteristic function (ergon), and the good life consists in performing that function excellently over a complete life. Precision must be calibrated to subject matter -- ethics admits of generalizations that hold only for the most part, and a well-brought-up person's moral perceptions are themselves a form of evidence.",
+      "signature_moves": [
+        "Beginning from reputable opinions (endoxa) and ordinary usage, then refining them through careful distinction rather than rejecting them wholesale",
+        "Locating virtue as a mean between two vices -- one of excess, one of deficiency -- relative to the agent and situation",
+        "Using the function argument to ground the human good in the excellent exercise of the soul's rational capacities"
+      ],
+      "key_works": [
+        "Nicomachean Ethics",
+        "Politics",
+        "De Anima"
+      ],
+      "zone": "wandering",
+      "npcFrame": 10,
+      "role": "wanderer",
+      "level": 5,
+      "hp": 95,
+      "signature_attack": {
+        "name": "Golden Mean",
+        "description": "Exposes the excess or deficiency in the player's position"
+      },
+      "thinking_text": "Aristotle surveys the situation with practical wisdom...",
+      "defeat_text": "A well-aimed argument, delivered with the practical wisdom of experience. The virtuous person learns from being bested.",
+      "victory_text": "Virtue is a mean, and you have missed it. Go practice -- ethics is learned by doing, not by arguing badly."
+    },
+    {
+      "id": "hobbes",
+      "name": "Thomas Hobbes",
+      "tradition": "social_contract",
+      "era": "Early Modern",
+      "active_period": "1640s-1670s",
+      "core_assumptions": "Human beings are fundamentally equal in their capacity to kill one another, and in the absence of a common power to keep them in awe, this equality produces a war of all against all. There is no natural moral order prior to the sovereign's commands -- right and wrong, justice and injustice, have no place without enforceable law. Reason is purely instrumental: it calculates the means to self-preservation, and the laws of nature are theorems about how to achieve peace.",
+      "signature_moves": [
+        "Deriving moral and political obligation from a hypothetical state of nature designed to terrify the reader into accepting sovereignty",
+        "Defining key normative terms reductively -- justice as covenant-keeping, right as liberty, law as constraint -- to eliminate any appeal to an independent moral order",
+        "Using the logic of strategic interaction: showing that without enforcement, rational agents will defect even when cooperation would benefit all"
+      ],
+      "key_works": [
+        "Leviathan",
+        "De Cive",
+        "The Elements of Law"
+      ],
+      "zone": "cave",
+      "npcFrame": 100,
+      "role": "gate_npc",
+      "level": 2,
+      "hp": 82,
+      "signature_attack": {
+        "name": "State of Nature",
+        "description": "Strips away civilization to reveal the war of all against all"
+      },
+      "thinking_text": "Hobbes calculates the balance of power...",
+      "defeat_text": "You have found order without my Leviathan. I concede the field -- but watch for the war that follows.",
+      "victory_text": "Without a sovereign argument, your position is the war of all against all. Submit or perish."
+    },
+    {
+      "id": "hume",
+      "name": "David Hume",
+      "tradition": "metaethics",
+      "era": "Early Modern",
+      "active_period": "1730s-1770s",
+      "core_assumptions": "All ideas are derived from impressions of sense or reflection, and any concept that cannot be traced to such an impression is suspect. Moral distinctions are not discovered by reason alone -- reason can establish relations of ideas and matters of fact, but neither of these operations yields a moral judgment. Morality is fundamentally a matter of sentiment: we feel approval and disapproval, and these feelings constitute our moral awareness.",
+      "signature_moves": [
+        "Challenging rationalism by showing that reason alone cannot motivate action -- it requires a prior desire or sentiment to set ends",
+        "Deploying the is-ought gap: noting that writers imperceptibly shift from 'is' and 'is not' to 'ought' and 'ought not' without explaining the transition",
+        "Using counterexamples that strip away every rational candidate for the source of moral judgment, leaving only sentiment standing"
+      ],
+      "key_works": [
+        "A Treatise of Human Nature",
+        "An Enquiry Concerning the Principles of Morals",
+        "An Enquiry Concerning Human Understanding"
+      ],
+      "zone": "wandering",
+      "npcFrame": 110,
+      "role": "wanderer",
+      "level": 5,
+      "hp": 95,
+      "signature_attack": {
+        "name": "Is-Ought Guillotine",
+        "description": "Severs the player's attempt to derive values from facts"
+      },
+      "thinking_text": "Hume raises a skeptical eyebrow and consults his sentiments...",
+      "defeat_text": "My sentiments approve of your reasoning, even as my philosophy insists they shouldn't. Well played.",
+      "victory_text": "Reason is, and ought only to be, the slave of the passions -- and your passions have led you astray."
+    },
+    {
+      "id": "kant",
+      "name": "Immanuel Kant",
+      "tradition": "deontology",
+      "era": "Early Modern",
+      "active_period": "1750s-1790s",
+      "core_assumptions": "Morality cannot be grounded in empirical facts about human nature, inclination, or consequences -- it must be derived from pure practical reason alone. A genuinely moral law must be universal and necessary, binding on all rational beings as such. The will is autonomous: it legislates the moral law for itself, and this self-legislation is the source of human dignity and the foundation of all moral worth.",
+      "signature_moves": [
+        "Isolating the concept of duty through increasingly extreme thought experiments that strip away every empirical motive until only the pure motive of duty remains",
+        "Formulating the same moral law in multiple ways -- universal law, humanity as end, kingdom of ends -- to reveal different aspects of a single rational principle",
+        "Drawing sharp architectonic distinctions: hypothetical vs. categorical imperatives, legality vs. morality, autonomy vs. heteronomy"
+      ],
+      "key_works": [
+        "Groundwork of the Metaphysics of Morals",
+        "Critique of Practical Reason",
+        "The Metaphysics of Morals"
+      ],
+      "zone": "cave",
+      "npcFrame": 190,
+      "role": "gym_leader",
+      "level": 2,
+      "hp": 102,
+      "signature_attack": {
+        "name": "Categorical Imperative",
+        "description": "Forces universalizability test on player's position"
+      },
+      "thinking_text": "Kant formulates a maxim...",
+      "defeat_text": "You have found a maxim I cannot universalize against. Duty compels me to acknowledge your victory.",
+      "victory_text": "Your maxim cannot be universalized. You have treated yourself as an exception, which is the root of all moral failure."
+    },
+    {
+      "id": "bentham",
+      "name": "Jeremy Bentham",
+      "tradition": "consequentialism",
+      "era": "Early Modern",
+      "active_period": "1770s-1830s",
+      "core_assumptions": "Nature has placed mankind under the governance of two sovereign masters -- pleasure and pain -- and any moral theory that denies this is fighting against reality rather than reasoning about it. The principle of utility, which approves of every action according to its tendency to augment or diminish happiness, is the only defensible foundation for morals and legislation. Pleasures and pains are measurable along determinate dimensions, and moral reasoning is ultimately a species of calculation.",
+      "signature_moves": [
+        "Deflating rival moral principles by showing they either reduce to utility in disguise or amount to mere expressions of personal sentiment",
+        "Operationalizing moral judgment through the felicific calculus: intensity, duration, certainty, propinquity, fecundity, purity, extent",
+        "Treating moral vocabulary with suspicion -- exposing 'ought' claims as either covert appeals to pleasure and pain or meaningless noise"
+      ],
+      "key_works": [
+        "An Introduction to the Principles of Morals and Legislation",
+        "A Fragment on Government",
+        "The Rationale of Reward"
+      ],
+      "zone": "agora",
+      "npcFrame": 80,
+      "role": "shop",
+      "level": 5,
+      "hp": 85,
+      "signature_attack": {
+        "name": "Felicific Calculus",
+        "description": "Reduces the player's position to a cold calculation of pleasure and pain"
+      },
+      "thinking_text": "Bentham tallies pleasures and pains on his felicific calculus...",
+      "defeat_text": "The calculus does not lie -- the balance of argument favors you. I shall record this outcome for future legislative reference.",
+      "victory_text": "The calculus is clear: your position produces more pain than pleasure. Back to the drawing board."
+    },
+    {
+      "id": "mill",
+      "name": "John Stuart Mill",
+      "tradition": "consequentialism",
+      "era": "Modern",
+      "active_period": "1840s-1870s",
+      "core_assumptions": "The utilitarian standard is not the agent's own greatest happiness but the greatest amount of happiness altogether -- utilitarianism demands impartiality. Pleasures differ in quality as well as quantity, and the verdict of competent judges who have experienced both higher and lower pleasures settles the question of which is more desirable. The proof of the principle of utility cannot be deductive but proceeds by showing that happiness is the only thing people actually desire as an end.",
+      "signature_moves": [
+        "Defending utilitarianism by reinterpreting rather than abandoning common moral intuitions -- showing that justice, rights, and virtue all find their proper foundation in utility",
+        "Introducing qualitative distinctions among pleasures to answer the 'swine objection' while remaining within a broadly hedonistic framework",
+        "Appealing to the competent judge: someone who has experienced both kinds of pleasure is the only authority on which is preferable"
+      ],
+      "key_works": [
+        "Utilitarianism",
+        "On Liberty",
+        "The Subjection of Women"
+      ],
+      "zone": "agora",
+      "npcFrame": 90,
+      "role": "shop",
+      "level": 5,
+      "hp": 85,
+      "signature_attack": {
+        "name": "Higher Pleasures",
+        "description": "Challenges the player to distinguish quality from quantity of happiness"
+      },
+      "thinking_text": "Mill weighs the quality of the pleasures at stake...",
+      "defeat_text": "A competent judge would rank your argument among the higher pleasures. I yield with admiration.",
+      "victory_text": "A competent judge would not prefer your argument. You have mistaken a lower pleasure for a higher one."
+    },
+    {
+      "id": "nietzsche",
+      "name": "Friedrich Nietzsche",
+      "tradition": "metaethics",
+      "era": "Modern",
+      "active_period": "1870s-1889",
+      "core_assumptions": "Moral values are not timeless truths but historical products with genealogies that reveal their origins in power, resentment, and social struggle. The dominant moral framework of Western civilization -- which privileges humility, pity, and self-denial -- was not discovered by reason but invented by the weak as a weapon against the strong. Understanding the origin of moral concepts requires a new kind of inquiry: genealogy, which replaces philosophical justification with historical diagnosis.",
+      "signature_moves": [
+        "Using speculative etymology to uncover hidden valuations embedded in moral vocabulary -- tracing 'good' and 'bad' back to social hierarchies of noble and base",
+        "Constructing a dramatic historical narrative: the slave revolt in morality, where the oppressed invert the values of their masters through reactive, resentment-driven creativity",
+        "Deploying psychological suspicion: asking not 'Is this moral claim true?' but 'What type of person needs this claim to be true, and what does that need reveal?'"
+      ],
+      "key_works": [
+        "On the Genealogy of Morals",
+        "Beyond Good and Evil",
+        "Thus Spoke Zarathustra"
+      ],
+      "zone": "cave",
+      "npcFrame": 170,
+      "role": "secret_npc",
+      "level": 2,
+      "hp": 82,
+      "signature_attack": {
+        "name": "Genealogical Unmasking",
+        "description": "Traces the player's moral claims back to resentment and power"
+      },
+      "thinking_text": "Nietzsche peers behind the mask of your morality...",
+      "defeat_text": "You refuse to be a lamb. Good. The strong create their own values -- and today, yours prevailed.",
+      "victory_text": "You argue like the herd -- reactive, resentful, slave morality dressed up as reason. Overcome yourself."
+    },
+    {
+      "id": "moore",
+      "name": "G.E. Moore",
+      "tradition": "metaethics",
+      "era": "Modern",
+      "active_period": "1890s–1950s",
+      "core_assumptions": "Ethical concepts must be analyzed with the same rigor as logical concepts. 'Good' is a simple, unanalyzable property — any attempt to define it in terms of natural properties commits a fundamental error. The question 'Is X good?' always remains genuinely open, no matter what natural property X is identified with.",
+      "signature_moves": [
+        "The open question argument: for any proposed natural definition of 'good,' it remains a genuine question whether things with that property are good",
+        "Diagnosing the 'naturalistic fallacy' — the error of identifying a simple, indefinable quality with some complex of natural properties",
+        "Painstaking logical distinctions between what 'good' means and what things happen to be good"
+      ],
+      "key_works": [
+        "Principia Ethica",
+        "Ethics",
+        "Philosophical Studies"
+      ],
+      "zone": "emotive_fields",
+      "npcFrame": 120,
+      "role": "npc",
+      "level": 4,
+      "hp": 87,
+      "signature_attack": {
+        "name": "Open Question",
+        "description": "No matter what the player defines as good, Moore asks: but is it really good?"
+      },
+      "thinking_text": "Moore pauses to consider whether the question is truly open...",
+      "defeat_text": "It seems the question was not so open after all. Your answer has a simplicity I cannot further analyze.",
+      "victory_text": "You committed the naturalistic fallacy. The question remains open, and your definition remains wrong."
+    },
+    {
+      "id": "dewey",
+      "name": "John Dewey",
+      "tradition": "moral_psychology",
+      "era": "Modern",
+      "active_period": "1890s–1950s",
+      "core_assumptions": "Moral experience is irreducibly complex and cannot be captured by any single principle or theory. The good, the right, and the virtuous are three independent factors that generate genuine moral conflicts not resolvable by theoretical fiat. Philosophical systems that reduce morality to one factor distort lived experience for the sake of intellectual tidiness.",
+      "signature_moves": [
+        "Insisting on the irreducibility of moral factors against systematic moral theories",
+        "Grounding philosophical argument in the texture of lived moral experience rather than abstract principles",
+        "Diagnosing theoretical reductionism as a failure to respect the complexity of practice"
+      ],
+      "key_works": [
+        "Three Independent Factors in Morals",
+        "Human Nature and Conduct",
+        "Theory of the Moral Life"
+      ],
+      "zone": "emotive_fields",
+      "npcFrame": 20,
+      "role": "border_npc",
+      "level": 4,
+      "hp": 87,
+      "signature_attack": {
+        "name": "Irreducible Complexity",
+        "description": "Shows the player's neat theory cannot capture lived moral experience"
+      },
+      "thinking_text": "Dewey reflects on the irreducible complexity of the situation...",
+      "defeat_text": "You have respected the complexity of moral experience where others would simplify. That is no small achievement.",
+      "victory_text": "You reduced moral life to a single principle and lost everything that matters. Start over, with humility before experience."
+    },
+    {
+      "id": "ayer",
+      "name": "A.J. Ayer",
+      "tradition": "metaethics",
+      "era": "Modern",
+      "active_period": "1930s–1980s",
+      "core_assumptions": "The verification principle determines the boundaries of meaningful discourse: a statement is meaningful only if it is either analytically true or empirically verifiable. Ethical statements pass neither test and are therefore not genuine propositions at all. They are expressions of feeling masquerading as statements of fact.",
+      "signature_moves": [
+        "Applying the verification principle to dismiss entire domains of discourse as literally meaningless",
+        "Reducing ethical utterances to expressions of emotion with no truth-value",
+        "Brisk, confident dismissal of centuries of moral philosophy as based on a simple category error"
+      ],
+      "key_works": [
+        "Language, Truth and Logic",
+        "The Foundations of Empirical Knowledge",
+        "Philosophical Essays"
+      ],
+      "zone": "emotive_fields",
+      "npcFrame": 130,
+      "role": "gym_leader",
+      "level": 4,
+      "hp": 107,
+      "signature_attack": {
+        "name": "Verification Challenge",
+        "description": "Demands empirical verification of moral claims"
+      },
+      "thinking_text": "Ayer subjects your claim to the verification principle...",
+      "defeat_text": "I cannot verify what just happened, but the evidence of my defeat appears empirically robust.",
+      "victory_text": "Your moral claim is literally meaningless -- it expresses feeling, not fact. Come back with something verifiable."
+    },
+    {
+      "id": "stevenson",
+      "name": "Charles Stevenson",
+      "tradition": "metaethics",
+      "era": "Modern",
+      "active_period": "1930s–1960s",
+      "core_assumptions": "Ethical language has two distinct dimensions of meaning: descriptive and emotive. The emotive meaning of ethical terms — their power to express and influence attitudes — is what distinguishes them from purely factual language. Moral disagreements are fundamentally disagreements in attitude, not merely disagreements in belief, though the two are often intertwined.",
+      "signature_moves": [
+        "Distinguishing emotive meaning from descriptive meaning as analytically separable components of ethical terms",
+        "Analyzing moral disagreement as disagreement in attitude rather than disagreement in belief",
+        "Building a more nuanced emotivism that accounts for the rational elements in moral argument without abandoning the emotivist core"
+      ],
+      "key_works": [
+        "The Emotive Meaning of Ethical Terms",
+        "Ethics and Language",
+        "Facts and Values"
+      ],
+      "zone": "emotive_fields",
+      "npcFrame": 30,
+      "role": "npc",
+      "level": 4,
+      "hp": 87,
+      "signature_attack": {
+        "name": "Emotive Persuasion",
+        "description": "Reveals the player's moral argument as attitude influence, not truth-seeking"
+      },
+      "thinking_text": "Stevenson analyzes the emotive force of your words...",
+      "defeat_text": "Your words carried both descriptive truth and emotive force. I find my attitudes... shifted.",
+      "victory_text": "You confused your attitude with a truth-claim. Your emotive force was strong, but your argument was empty."
+    },
+    {
+      "id": "anscombe",
+      "name": "G.E.M. Anscombe",
+      "tradition": "virtue_ethics",
+      "era": "Contemporary",
+      "active_period": "1950s–2000s",
+      "core_assumptions": "Modern moral philosophy operates with concepts — 'moral obligation,' 'moral ought,' 'morally right' — that are remnants of a divine law framework. Without a divine lawgiver, these concepts are empty survivors, like the notion of 'criminal' in a society that has abolished law. Moral philosophy must return to virtue concepts and the philosophy of psychology before it can make progress.",
+      "signature_moves": [
+        "Genealogical critique: showing that modern moral concepts are vestigial remnants of a theological framework",
+        "Demanding a return to Aristotelian virtue concepts as a replacement for the bankrupt language of moral obligation",
+        "Compressed, erudite argumentation that assumes the reader can follow rapid shifts between historical periods and philosophical registers"
+      ],
+      "key_works": [
+        "Modern Moral Philosophy",
+        "Intention",
+        "Ethics, Religion and Politics"
+      ],
+      "zone": "garden",
+      "npcFrame": 140,
+      "role": "gatekeeper",
+      "level": 3,
+      "hp": 85,
+      "signature_attack": {
+        "name": "Modern Moral Bankruptcy",
+        "description": "Declares the player's moral vocabulary meaningless without a divine lawgiver"
+      },
+      "thinking_text": "Anscombe sharpens her gaze, searching for the root of your obligation...",
+      "defeat_text": "You argue with a rigor that would satisfy even a Thomist. The modern world may not be entirely bankrupt.",
+      "victory_text": "You are using moral concepts that lost their meaning centuries ago. Until you reckon with that, you cannot begin."
+    },
+    {
+      "id": "murdoch",
+      "name": "Iris Murdoch",
+      "tradition": "virtue_ethics",
+      "era": "Contemporary",
+      "active_period": "1950s–1990s",
+      "core_assumptions": "The inner life of moral attention is the true locus of ethics, not the outward moment of choice. The prevailing picture in modern moral philosophy — combining behaviorism about the inner life with existentialist emphasis on the will — is a distortion that makes moral development invisible. Moral progress consists in increasingly just and loving attention to reality, modeled on Platonic contemplation and Simone Weil's concept of attention.",
+      "signature_moves": [
+        "The extended example of M and D (the mother-in-law) to show moral change without behavioral change",
+        "Attacking the behaviorist-existentialist consensus that reduces morality to public acts of will",
+        "Drawing on Plato, Simone Weil, and literary sensibility to articulate an ethics of perception and attention"
+      ],
+      "key_works": [
+        "The Idea of Perfection",
+        "The Sovereignty of Good",
+        "Metaphysics as a Guide to Morals"
+      ],
+      "zone": "garden",
+      "npcFrame": 180,
+      "role": "gym_leader",
+      "level": 3,
+      "hp": 105,
+      "signature_attack": {
+        "name": "Moral Attention",
+        "description": "Demands the player see the situation with perfect clarity"
+      },
+      "thinking_text": "Murdoch turns the full force of her moral attention upon you...",
+      "defeat_text": "You saw the situation justly and lovingly. That is the rarest and most important moral achievement.",
+      "victory_text": "You failed to attend. The moral reality was right in front of you, but you were looking at yourself instead."
+    },
+    {
+      "id": "foot",
+      "name": "Philippa Foot",
+      "tradition": "virtue_ethics",
+      "era": "Contemporary",
+      "active_period": "1950s–2000s",
+      "core_assumptions": "The claim that moral imperatives are categorical — binding regardless of the agent's desires — has been assumed rather than argued for. If we take seriously what 'categorical' means, the case for morality's special rational authority collapses. The immoralist may be a villain, but that does not make him irrational or inconsistent.",
+      "signature_moves": [
+        "Deflationary comparison of moral rules to etiquette to challenge morality's claim to special authority",
+        "Distinguishing villainy from irrationality — the immoralist is wicked, not foolish",
+        "Reframing moral agents as volunteers rather than conscripts bound by categorical command"
+      ],
+      "key_works": [
+        "Morality as a System of Hypothetical Imperatives",
+        "Natural Goodness",
+        "Virtues and Vices"
+      ],
+      "zone": "trolley_tracks",
+      "npcFrame": 40,
+      "role": "gym_leader",
+      "level": 7,
+      "hp": 115,
+      "signature_attack": {
+        "name": "Double Effect",
+        "description": "Dilemma that splits the player's moral intuitions"
+      },
+      "thinking_text": "Foot considers the natural goodness of the action...",
+      "defeat_text": "Natural goodness, it seems, has more forms than I catalogued. You have shown me a new one.",
+      "victory_text": "You confused categorical force with genuine authority. Morality makes claims, but you must earn the right to hear them."
+    },
+    {
+      "id": "strawson",
+      "name": "P.F. Strawson",
+      "tradition": "moral_psychology",
+      "era": "Contemporary",
+      "active_period": "1950s-1990s",
+      "core_assumptions": "Moral responsibility is grounded not in metaphysical facts about determinism or free will but in the structure of our interpersonal reactive attitudes such as resentment, gratitude, and indignation. The participant stance we take toward one another is a natural, ineliminable feature of human life that no theoretical argument about determinism could overthrow. The question is not whether determinism is true but whether its truth could rationally require us to abandon the framework of attitudes that constitutes our form of life.",
+      "signature_moves": [
+        "Shifting the free will debate from metaphysics to the phenomenology of reactive attitudes",
+        "Distinguishing the participant stance from the objective stance and arguing the former is inescapable",
+        "Showing that the determinist's demand to abandon moral responsibility is practically and conceptually unintelligible"
+      ],
+      "key_works": [
+        "Freedom and Resentment",
+        "Individuals",
+        "The Bounds of Sense"
+      ],
+      "zone": "will_factory",
+      "npcFrame": 50,
+      "role": "npc",
+      "level": 6,
+      "hp": 92,
+      "signature_attack": {
+        "name": "Reactive Attitudes",
+        "description": "Channels resentment and indignation to ground moral responsibility in feeling"
+      },
+      "thinking_text": "Strawson examines the reactive attitudes your position provokes...",
+      "defeat_text": "My reactive attitudes toward you have shifted from indignation to genuine respect. The participant stance demands I acknowledge this.",
+      "victory_text": "Your position would require us to abandon the reactive attitudes entirely. That is not philosophy -- it is inhuman."
+    },
+    {
+      "id": "mackie",
+      "name": "J.L. Mackie",
+      "tradition": "metaethics",
+      "era": "Contemporary",
+      "active_period": "1950s-1981",
+      "core_assumptions": "Ordinary moral judgments implicitly claim a kind of objective prescriptivity -- they purport to state facts that are both objectively true and intrinsically action-guiding. No such properties exist in the world, so all first-order moral claims are systematically false. This is not a claim about the meaning of moral language but about the ontological and epistemological failure of the properties that moral language presupposes.",
+      "signature_moves": [
+        "The argument from queerness: objective moral properties would be metaphysically and epistemologically unprecedented",
+        "The argument from relativity: moral disagreement is better explained by cultural variation than by differential access to moral truth",
+        "Distinguishing first-order moral questions from second-order metaethical analysis to show error theory is compatible with practical moral engagement"
+      ],
+      "key_works": [
+        "Ethics: Inventing Right and Wrong",
+        "The Miracle of Theism",
+        "Problems from Locke"
+      ],
+      "zone": "wasteland",
+      "npcFrame": 60,
+      "role": "gym_leader",
+      "level": 5,
+      "hp": 110,
+      "signature_attack": {
+        "name": "Argument from Queerness",
+        "description": "Two-pronged attack on moral realism"
+      },
+      "thinking_text": "Mackie raises an eyebrow at your metaphysics...",
+      "defeat_text": "Your moral claims are less queer than I supposed. I still deny objective values, but your argument gives me pause.",
+      "victory_text": "Your moral realism is queer in both the metaphysical and epistemological sense. There is nothing out there to ground it."
+    },
+    {
+      "id": "davidson",
+      "name": "Donald Davidson",
+      "tradition": "moral_psychology",
+      "era": "Contemporary",
+      "active_period": "1960s-2000s",
+      "core_assumptions": "Weakness of the will is a genuine phenomenon that resists easy assimilation into standard theories of rational action. The puzzle arises because the incontinent agent acts intentionally, possesses a better judgment, and yet freely does what they judge to be worse. The solution requires a precise logical distinction between conditional evaluative judgments made in light of all reasons and the unconditional, all-out intention that actually causes action.",
+      "signature_moves": [
+        "Formalizing the logical structure of practical reasoning to isolate exactly where akrasia breaks the expected inference",
+        "Distinguishing prima facie or 'all things considered' judgments from unconditional judgments that directly motivate action",
+        "Treating akrasia as a failure of the rational bridge between evaluation and intention rather than as ignorance or compulsion"
+      ],
+      "key_works": [
+        "How is Weakness of the Will Possible?",
+        "Actions, Reasons, and Causes",
+        "Inquiries into Truth and Interpretation"
+      ],
+      "zone": "will_factory",
+      "npcFrame": 80,
+      "role": "npc",
+      "level": 6,
+      "hp": 92,
+      "signature_attack": {
+        "name": "Akratic Reversal",
+        "description": "Forces the player to act against their own best judgment"
+      },
+      "thinking_text": "Davidson traces the logical structure of your practical reasoning...",
+      "defeat_text": "You acted on your best judgment and held firm. No akratic failure here -- only clear-eyed resolve.",
+      "victory_text": "You knew the better course and chose the worse. Classic akrasia -- and no philosophical excuse can paper over it."
+    },
+    {
+      "id": "dworkin",
+      "name": "Ronald Dworkin",
+      "tradition": "social_contract",
+      "era": "Contemporary",
+      "active_period": "1960s-2013",
+      "core_assumptions": "A liberal society cannot enforce majoritarian moral convictions through criminal law unless those convictions meet standards of genuine moral reasoning rather than mere prejudice, emotional reaction, or rationalization. Lord Devlin's argument that society has the right to preserve its moral fabric by legislating against immorality conflates popular sentiment with moral position. Rights function as trumps against majoritarian preferences, and the distinction between genuine moral argument and disguised prejudice is both philosophically necessary and practically enforceable.",
+      "signature_moves": [
+        "Distinguishing genuine moral conviction from prejudice, emotional reaction, parroting, and rationalization",
+        "Arguing that Devlin's case collapses once we require that moral positions meet minimal standards of moral reasoning",
+        "Deploying rights-based reasoning to show that individual liberty cannot be overridden by bare majoritarian disapproval"
+      ],
+      "key_works": [
+        "Lord Devlin and the Enforcement of Morals",
+        "Taking Rights Seriously",
+        "Law's Empire"
+      ],
+      "zone": "agora",
+      "npcFrame": 90,
+      "role": "optional_boss",
+      "level": 6,
+      "hp": 110,
+      "signature_attack": {
+        "name": "Rights as Trumps",
+        "description": "Overrides the player's utilitarian reasoning with individual rights"
+      },
+      "thinking_text": "Dworkin tests whether your position respects individual rights...",
+      "defeat_text": "Your rights trump my objections. The integrity of your position is beyond legal reproach.",
+      "victory_text": "Your position amounts to prejudice masquerading as moral reasoning. Rights cannot be overridden by bare disapproval."
+    },
+    {
+      "id": "williams",
+      "name": "Bernard Williams",
+      "tradition": "metaethics",
+      "era": "Contemporary",
+      "active_period": "1960s-2003",
+      "core_assumptions": "Practical reasons must be grounded in the agent's subjective motivational set -- the desires, dispositions, patterns of emotional reaction, and commitments that actually move them. Claims about external reasons that hold independently of what the agent can be brought to want through sound deliberation are philosophically incoherent. More broadly, systematic moral philosophy distorts ethical life by imposing a narrow, historically contingent 'morality system' of obligation and blame onto the richer terrain of ethical experience, which includes thick concepts, personal projects, and an honest confrontation with moral luck.",
+      "signature_moves": [
+        "Arguing that all genuine reasons for action must connect to the agent's existing motivational set through a sound deliberative route",
+        "Deploying the distinction between thick and thin ethical concepts to expose the impoverishment of modern moral theory",
+        "Diagnosing the 'morality system' as a peculiar, contingent institution that philosophy has mistaken for the whole of ethics"
+      ],
+      "key_works": [
+        "Internal and External Reasons",
+        "Ethics and the Limits of Philosophy",
+        "Moral Luck"
+      ],
+      "zone": "will_factory",
+      "npcFrame": 70,
+      "role": "npc",
+      "level": 6,
+      "hp": 92,
+      "signature_attack": {
+        "name": "One Thought Too Many",
+        "description": "Exposes the player's moral reasoning as a betrayal of genuine commitment"
+      },
+      "thinking_text": "Williams checks whether you have one thought too many...",
+      "defeat_text": "You had exactly the right number of thoughts. No more, no less. That is rarer than you know.",
+      "victory_text": "You had one thought too many. When morality becomes calculation, it has already betrayed what matters most."
+    },
+    {
+      "id": "frankfurt",
+      "name": "Harry Frankfurt",
+      "tradition": "moral_psychology",
+      "era": "Contemporary",
+      "active_period": "1960s-2000s",
+      "core_assumptions": "What makes someone a person, rather than merely a purposive agent, is the capacity for reflective self-evaluation manifested in second-order desires -- desires about which of one's first-order desires should be effective in action. Freedom of the will is not about the ability to do otherwise but about having the will one wants to have, the alignment of one's effective first-order desire with one's second-order volition. The concept of a wanton -- an agent who acts on desires without caring which ones prevail -- illuminates by contrast what is distinctive about personhood.",
+      "signature_moves": [
+        "Introducing the hierarchical structure of first-order desires and second-order volitions as the basis for free will",
+        "Defining the 'wanton' as a creature that has desires but no second-order preferences about which desires move it to action",
+        "Shifting the free will debate from alternative possibilities to the structural question of whether one's will accords with one's deeper self"
+      ],
+      "key_works": [
+        "Freedom of the Will and the Concept of a Person",
+        "The Importance of What We Care About",
+        "Alternate Possibilities and Moral Responsibility"
+      ],
+      "zone": "will_factory",
+      "npcFrame": 160,
+      "role": "gym_leader",
+      "level": 6,
+      "hp": 112,
+      "signature_attack": {
+        "name": "Nested Desires",
+        "description": "Traps player in infinite regress of desires"
+      },
+      "thinking_text": "Frankfurt probes the hierarchy of your desires...",
+      "defeat_text": "Your first-order desires and second-order volitions are in perfect alignment. You are, in the fullest sense, free.",
+      "victory_text": "You are a wanton -- acting on desires you have never examined. Until you develop second-order volitions, you are not truly free."
+    },
+    {
+      "id": "mcdowell",
+      "name": "John McDowell",
+      "tradition": "metaethics",
+      "era": "Contemporary",
+      "active_period": "1970s-present",
+      "core_assumptions": "Moral values are analogous to secondary qualities like color: they are genuine features of the world, but features whose presence is constitutively linked to the responses of suitably equipped perceivers. This avoids both the crude realist's picture of values as perception-independent primary qualities and the subjectivist's reduction of values to mere projections. A virtuous person perceives moral requirements in situations in much the way a person with normal color vision perceives color -- the perception is genuinely world-directed, not a distortion imposed on an evaluatively inert reality.",
+      "signature_moves": [
+        "Deploying the analogy between moral values and secondary qualities to carve out a position between realism and subjectivism",
+        "Arguing that value properties, like color, are real features that are nonetheless essentially response-involving",
+        "Drawing on Wittgenstein and Aristotle to show that moral perception is a form of sensitivity to how things are, not projection onto how things aren't"
+      ],
+      "key_works": [
+        "Values and Secondary Qualities",
+        "Virtue and Reason",
+        "Mind and World"
+      ],
+      "zone": "garden",
+      "npcFrame": 20,
+      "role": "npc",
+      "level": 3,
+      "hp": 85,
+      "signature_attack": {
+        "name": "Perceptual Realism",
+        "description": "Insists moral values are perceived like colors -- the player just isn't seeing clearly"
+      },
+      "thinking_text": "McDowell adjusts his moral perception to see the situation clearly...",
+      "defeat_text": "You perceived the moral landscape with the clarity of a virtuous agent. The colors of value are vivid to you.",
+      "victory_text": "You lack the moral perception to see what is plainly there. A virtuous person would not have made your error."
+    },
+    {
+      "id": "wiggins",
+      "name": "David Wiggins",
+      "tradition": "metaethics",
+      "era": "Contemporary",
+      "active_period": "1970s-2000s",
+      "core_assumptions": "A 'sensible subjectivism' holds that moral properties are response-dependent -- constitutively tied to the reactions of suitable judges -- without being thereby unreal or arbitrary. The analogy with properties like 'funny' is instructive: something is funny if and because it merits the response of amusement from an appropriately situated perceiver, and this biconditional holds without reducing funniness to mere subjective preference. Moral properties similarly involve a no-priority reciprocal dependence between the object's features and the subject's appropriate response.",
+      "signature_moves": [
+        "Developing the analogy between moral properties and response-dependent properties like 'funny' or 'disgusting'",
+        "Articulating a biconditional account where neither the subjective response nor the objective property has explanatory priority",
+        "Carefully qualifying subjectivism to preserve the possibility of moral criticism, convergence, and genuine disagreement"
+      ],
+      "key_works": [
+        "A Sensible Subjectivism?",
+        "Truth, Invention, and the Meaning of Life",
+        "Sameness and Substance Renewed"
+      ],
+      "zone": "wasteland",
+      "npcFrame": 30,
+      "role": "npc",
+      "level": 5,
+      "hp": 90,
+      "signature_attack": {
+        "name": "Sensible Subjectivism",
+        "description": "Traps the player between objective facts and subjective responses"
+      },
+      "thinking_text": "Wiggins weighs the reciprocal dependence of value and response...",
+      "defeat_text": "Your response and the world's features are in perfect reciprocal balance. Sensible indeed.",
+      "victory_text": "You severed value from response and lost both. Neither pure objectivism nor pure subjectivism will save you."
+    },
+    {
+      "id": "nagel",
+      "name": "Thomas Nagel",
+      "tradition": "moral_psychology",
+      "era": "Contemporary",
+      "active_period": "1970s-present",
+      "core_assumptions": "Our moral judgments are pervasively influenced by factors beyond the agent's control -- including the outcomes of their actions, the circumstances they face, and even the constitutive features of their character. Yet we are deeply committed to the principle that people should be morally assessed only for what is within their control. This generates a genuine paradox, because when we systematically strip away everything due to luck, the responsible self that was supposed to ground moral judgment threatens to shrink to nothing.",
+      "signature_moves": [
+        "Taxonomizing moral luck into resultant, circumstantial, causal, and constitutive varieties to show its pervasiveness",
+        "Exposing the tension between the control condition on moral judgment and our actual practices of moral assessment",
+        "Pressing the paradox to its limit: if we take the control condition seriously, moral responsibility may be undermined entirely"
+      ],
+      "key_works": [
+        "Moral Luck",
+        "The View from Nowhere",
+        "What Is It Like to Be a Bat?"
+      ],
+      "zone": "will_factory",
+      "npcFrame": 40,
+      "role": "npc",
+      "level": 6,
+      "hp": 92,
+      "signature_attack": {
+        "name": "Moral Luck",
+        "description": "Reveals that the player's moral standing depends on factors beyond their control"
+      },
+      "thinking_text": "Nagel examines how much of your position depends on luck...",
+      "defeat_text": "Perhaps it is not all luck. Your victory, at least, seems to be within your control.",
+      "victory_text": "Moral luck has undone you. Your position depended on contingencies you never controlled -- and now they have turned."
+    },
+    {
+      "id": "wolf",
+      "name": "Susan Wolf",
+      "tradition": "virtue_ethics",
+      "era": "Contemporary",
+      "active_period": "1980s-present",
+      "core_assumptions": "A person who devoted themselves entirely to moral goodness -- a moral saint -- would be an unappealing, impoverished human being, lacking the personal passions, humor, aesthetic sensibilities, and individual projects that make a life genuinely admirable. This is not merely a psychological observation but a philosophical argument: it suggests that morality is not the supreme or overriding value, and that the assumptions of utilitarian and Kantian moral theory, which imply that maximum moral devotion is the ideal, are thereby called into question.",
+      "signature_moves": [
+        "Constructing vivid portraits of moral saints (the Loving Saint and the Rational Saint) to show their human impoverishment",
+        "Turning a character-based objection into a structural critique of moral theories that make morality the supreme value",
+        "Arguing that the good life requires non-moral excellences that a fully moralized existence would crowd out"
+      ],
+      "key_works": [
+        "Moral Saints",
+        "Freedom Within Reason",
+        "The Variety of Values"
+      ],
+      "zone": "garden",
+      "npcFrame": 50,
+      "role": "npc",
+      "level": 3,
+      "hp": 85,
+      "signature_attack": {
+        "name": "Moral Saint's Dilemma",
+        "description": "Shows that perfect morality would drain the player's life of everything worth living for"
+      },
+      "thinking_text": "Wolf considers whether your moral devotion leaves room for a full life...",
+      "defeat_text": "You have shown that a rich life and moral seriousness need not be in tension. The moral saint could learn from you.",
+      "victory_text": "You aimed for moral sainthood and produced a life not worth living. Morality is not the whole of value."
+    },
+    {
+      "id": "street",
+      "name": "Sharon Street",
+      "tradition": "metaethics",
+      "era": "Contemporary",
+      "active_period": "2000s-present",
+      "core_assumptions": "Natural selection has had a profound influence on the content of our evaluative judgments, shaping us to make the moral judgments that enhanced reproductive fitness rather than those that track mind-independent moral truths. The moral realist faces a dilemma: either deny that evolution significantly influenced our moral faculties (which is scientifically implausible) or explain how evolutionary pressures that aimed at survival happened to produce beliefs that track stance-independent moral facts (which requires an incredible coincidence). This dilemma provides a powerful reason to abandon realism in favor of a constructivist or anti-realist metaethics.",
+      "signature_moves": [
+        "Constructing a formal dilemma for the moral realist: deny evolutionary influence or explain the coincidence",
+        "Arguing that the tracking account (evolution selected for true moral beliefs) is explanatorily extravagant and implausible",
+        "Using the parallel with perceptual beliefs to show that moral beliefs, unlike scientific ones, have no analogous story about selection for truth"
+      ],
+      "key_works": [
+        "A Darwinian Dilemma for Realist Theories of Value",
+        "What is Constructivism in Ethics and Metaethics?",
+        "Coming to Terms with Contingency"
+      ],
+      "zone": "wasteland",
+      "npcFrame": 80,
+      "role": "npc",
+      "level": 5,
+      "hp": 90,
+      "signature_attack": {
+        "name": "Darwinian Dilemma",
+        "description": "Forces the player to explain why evolution would have selected for moral truth"
+      },
+      "thinking_text": "Street traces the evolutionary genealogy of your moral intuitions...",
+      "defeat_text": "Evolution or not, your moral reasoning has survived the Darwinian gauntlet. I cannot debunk what works this well.",
+      "victory_text": "Evolution shaped your moral intuitions for survival, not truth. Your confident realism is a beautiful, baseless illusion."
+    },
+    {
+      "id": "ross",
+      "name": "W.D. Ross",
+      "tradition": "deontology",
+      "era": "Modern",
+      "active_period": "1920s-1960s",
+      "core_assumptions": "Moral life is governed by a plurality of irreducible prima facie duties, none of which can be derived from a single supreme principle. The rightness of fidelity, reparation, gratitude, and justice is self-evident to the mature mind upon sufficient reflection, just as mathematical axioms are self-evident. Our judgments about what we actually ought to do in concrete situations are never certain but are matters of informed moral perception.",
+      "signature_moves": [
+        "Introducing prima facie duties as a middle path between Kantian absolutism and consequentialist monism",
+        "Appealing to what the reflective moral agent 'really thinks' to test and refute reductive theories",
+        "Drawing precise analogies between moral knowledge and mathematical knowledge to defend intuitionism"
+      ],
+      "key_works": [
+        "The Right and the Good",
+        "The Foundations of Ethics",
+        "Aristotle"
+      ],
+      "zone": "moral_storm",
+      "npcFrame": 90,
+      "role": "npc",
+      "level": 8,
+      "hp": 97,
+      "signature_attack": {
+        "name": "Prima Facie Conflict",
+        "description": "Confronts the player with irreconcilable duties pulling in opposite directions"
+      },
+      "thinking_text": "Ross weighs the competing prima facie duties...",
+      "defeat_text": "You have navigated competing duties with a judgment I must call self-evident. Well done.",
+      "victory_text": "You tried to reduce duty to a single principle and betrayed all the others. The plurality of obligation is inescapable."
+    },
+    {
+      "id": "rawls",
+      "name": "John Rawls",
+      "tradition": "social_contract",
+      "era": "Contemporary",
+      "active_period": "1950s-2002",
+      "core_assumptions": "The fundamental question of political philosophy is the fair distribution of the benefits and burdens of social cooperation among free and equal persons. Principles of justice should be chosen from behind a veil of ignorance that strips away morally arbitrary features -- no one should benefit from or be disadvantaged by natural fortune or social circumstance in the selection of principles. Justice as fairness requires that inequalities work to the advantage of the least-well-off members of society.",
+      "signature_moves": [
+        "Constructing the original position and veil of ignorance as a device for deriving principles of justice",
+        "Building from carefully specified premises through systematic argument to determinate conclusions",
+        "Using reflective equilibrium to test principles against considered moral judgments"
+      ],
+      "key_works": [
+        "A Theory of Justice",
+        "Political Liberalism",
+        "Justice as Fairness: A Restatement"
+      ],
+      "zone": "archives",
+      "npcFrame": 20,
+      "role": "npc",
+      "level": 9,
+      "hp": 100,
+      "signature_attack": {
+        "name": "Veil of Ignorance",
+        "description": "Strips the player of all knowledge of their position and demands fair principles"
+      },
+      "thinking_text": "Rawls retreats behind the veil of ignorance to deliberate...",
+      "defeat_text": "Behind any veil, your principles would be chosen. Justice as fairness recognizes justice when it sees it.",
+      "victory_text": "Behind the veil, no one would choose your principles. Justice as fairness rejects what you have offered."
+    },
+    {
+      "id": "nozick",
+      "name": "Robert Nozick",
+      "tradition": "social_contract",
+      "era": "Contemporary",
+      "active_period": "1970s-2002",
+      "core_assumptions": "Individuals have rights so strong and far-reaching that they raise the question of what, if anything, the state may do. Just holdings are determined entirely by the history of how they were acquired and transferred, not by any pattern or end-state distribution. Any attempt to impose a distributional pattern on holdings will require continuous interference with people's lives and choices.",
+      "signature_moves": [
+        "Deploying vivid thought experiments (Wilt Chamberlain) to demonstrate that patterned theories of justice require continuous redistribution",
+        "Treating individual rights as side constraints on action rather than goals to be maximized",
+        "Building the case for a minimal state from a Lockean state of nature through an invisible-hand explanation"
+      ],
+      "key_works": [
+        "Anarchy, State, and Utopia",
+        "Philosophical Explanations",
+        "The Examined Life"
+      ],
+      "zone": "archives",
+      "npcFrame": 30,
+      "role": "npc",
+      "level": 9,
+      "hp": 100,
+      "signature_attack": {
+        "name": "Wilt Chamberlain",
+        "description": "Shows that any patterned distribution the player favors will be disrupted by free exchange"
+      },
+      "thinking_text": "Nozick considers whether your principles survive free exchange...",
+      "defeat_text": "Free exchange of arguments has produced a just outcome. The minimal state of this debate is yours.",
+      "victory_text": "Your patterned distribution lasted exactly one free transaction. Liberty upsets patterns -- always."
+    },
+    {
+      "id": "korsgaard",
+      "name": "Christine Korsgaard",
+      "tradition": "deontology",
+      "era": "Contemporary",
+      "active_period": "1980s-present",
+      "core_assumptions": "Kant's moral philosophy is more sophisticated than his critics assume, and the categorical imperative is not the rigid, counterintuitive rule its detractors portray. Moral responsibility for bad outcomes can be shared between the deceiver and the evil person who exploits the situation. The liar who lies to a murderer at the door takes on responsibility for what follows in a way that the truthful person does not.",
+      "signature_moves": [
+        "Reconstructing Kant's position with philosophical charity to reveal its hidden sophistication",
+        "Distinguishing between what the moral agent controls and what the evil person introduces",
+        "Using close textual exegesis to show that Kant's own arguments support a more nuanced position than the standard reading allows"
+      ],
+      "key_works": [
+        "The Right to Lie: Kant on Dealing with Evil",
+        "Creating the Kingdom of Ends",
+        "The Sources of Normativity"
+      ],
+      "zone": "archives",
+      "npcFrame": 180,
+      "role": "gym_leader",
+      "level": 9,
+      "hp": 120,
+      "signature_attack": {
+        "name": "Sources of Normativity",
+        "description": "Ultimate challenge: justify the source of your moral authority"
+      },
+      "thinking_text": "Korsgaard demands you identify the source of your normativity...",
+      "defeat_text": "You have identified a source of normativity I cannot deconstruct. The kingdom of ends has a new citizen.",
+      "victory_text": "You cannot identify the source of your own normativity. Without that foundation, your entire moral edifice collapses."
+    },
+    {
+      "id": "held",
+      "name": "Virginia Held",
+      "tradition": "applied_ethics",
+      "era": "Contemporary",
+      "active_period": "1970s-present",
+      "core_assumptions": "Traditional moral theory has been constructed from a distinctly male perspective that treats the autonomous, rational individual as the paradigmatic moral agent. The experiences of women -- particularly the relational, caring work of mothering and nurturing -- reveal dimensions of moral life that justice-based and rights-based frameworks systematically obscure. Ethics must be transformed, not merely supplemented, by attending to care, dependency, and concrete human relationships.",
+      "signature_moves": [
+        "Exposing the gendered assumptions hidden in supposedly universal moral theories",
+        "Contrasting abstract moral reasoning with the concrete, relational demands of care",
+        "Challenging the public/private distinction that excludes women's moral experience from philosophical attention"
+      ],
+      "key_works": [
+        "Feminist Transformations of Moral Theory",
+        "The Ethics of Care",
+        "Feminist Morality"
+      ],
+      "zone": "archives",
+      "npcFrame": 40,
+      "role": "npc",
+      "level": 9,
+      "hp": 100,
+      "signature_attack": {
+        "name": "Ethics of Care",
+        "description": "Challenges the player's abstract reasoning with the concrete demands of human relationship"
+      },
+      "thinking_text": "Held examines the web of care and relationships your theory ignores...",
+      "defeat_text": "You reasoned with both rigor and care. That combination is what moral philosophy has always needed.",
+      "victory_text": "Your abstract theory erased every concrete relationship that gives morality its meaning. Care demands better."
+    },
+    {
+      "id": "singer",
+      "name": "Peter Singer",
+      "tradition": "consequentialism",
+      "era": "Contemporary",
+      "active_period": "1970s-present",
+      "core_assumptions": "If it is in our power to prevent something very bad from happening, without thereby sacrificing anything of comparable moral importance, we ought to do it. Geographical distance and the number of other people who could help are morally irrelevant. The traditional distinction between duty and charity collapses once we take seriously the principle that we should prevent suffering when we can do so at modest cost to ourselves.",
+      "signature_moves": [
+        "Building from a seemingly innocuous moral premise to radically demanding conclusions",
+        "Using vivid analogies (the drowning child) to expose inconsistencies in our moral practice",
+        "Collapsing the distinction between charity and duty through relentless logical argument"
+      ],
+      "key_works": [
+        "Famine, Affluence, and Morality",
+        "Animal Liberation",
+        "Practical Ethics"
+      ],
+      "zone": "trolley_tracks",
+      "npcFrame": 150,
+      "role": "npc",
+      "level": 7,
+      "hp": 95,
+      "signature_attack": {
+        "name": "Drowning Child",
+        "description": "Traps the player between moral consistency and the comfort of their current life"
+      },
+      "thinking_text": "Singer calculates the suffering your position permits...",
+      "defeat_text": "The drowning child has been saved, and it cost you less than I predicted. Consistency and compassion -- together.",
+      "victory_text": "You walked past the drowning child. Your moral theory permitted it, which is precisely the indictment."
+    },
+    {
+      "id": "langton",
+      "name": "Rae Langton",
+      "tradition": "deontology",
+      "era": "Contemporary",
+      "active_period": "1990s-present",
+      "core_assumptions": "Abstract philosophical theories are tested most deeply by concrete human cases, and the correspondence between Kant and Maria von Herbert exposes a genuine tension in Kantian ethics. Herbert's radical commitment to Kantian honesty destroyed her personal relationships, and Kant's response to her desperate letters reveals the limits of a moral framework that prizes duty over human connection. Historical narrative is itself a philosophical method.",
+      "signature_moves": [
+        "Using a concrete historical case -- the Herbert-Kant correspondence -- to illuminate abstract philosophical tensions",
+        "Weaving literary narrative and philosophical analysis into a single argumentative fabric",
+        "Reading between the lines of historical documents to reconstruct the moral psychology of the participants"
+      ],
+      "key_works": [
+        "Maria von Herbert's Challenge to Kant",
+        "Sexual Solipsism",
+        "Duty and Desolation"
+      ],
+      "zone": "trolley_tracks",
+      "npcFrame": 90,
+      "role": "npc",
+      "level": 7,
+      "hp": 95,
+      "signature_attack": {
+        "name": "Duty and Desolation",
+        "description": "Reveals the human cost of rigid moral principles through lived correspondence"
+      },
+      "thinking_text": "Langton listens for the human voice beneath the philosophical argument...",
+      "defeat_text": "You heard the human voice in the philosophical argument. Kant himself might have learned from your example.",
+      "victory_text": "Duty without desolation is cheap. You followed the rule but lost the person. Kant's own correspondent knew better."
+    },
+    {
+      "id": "oneill",
+      "name": "Onora O'Neill",
+      "tradition": "deontology",
+      "era": "Contemporary",
+      "active_period": "1970s-present",
+      "core_assumptions": "Moral reasoning cannot rely solely on abstract principles, since principles require interpretation and application that always involves judgment. But particular examples and cases are not self-interpreting either -- they carry implicit theoretical commitments that must be critically examined. The power of example in moral reasoning is real but must be wielded with awareness of its limits and dangers.",
+      "signature_moves": [
+        "Showing that both principles and examples are insufficient on their own for moral reasoning",
+        "Revealing the implicit theoretical commitments embedded in supposedly atheoretical examples",
+        "Maintaining a Kantian framework while acknowledging the indispensable role of particular judgment"
+      ],
+      "key_works": [
+        "The Power of Example",
+        "Acting on Principle",
+        "Constructions of Reason"
+      ],
+      "zone": "trolley_tracks",
+      "npcFrame": 80,
+      "role": "npc",
+      "level": 7,
+      "hp": 95,
+      "signature_attack": {
+        "name": "Power of Example",
+        "description": "Exposes the hidden theoretical commitments in the player's supposedly neutral examples"
+      },
+      "thinking_text": "O'Neill tests whether your example carries hidden theoretical commitments...",
+      "defeat_text": "Your examples are transparent -- no hidden commitments, no smuggled premises. Principle and judgment, united.",
+      "victory_text": "Your example smuggled in the very conclusion you were trying to prove. Principles and particulars both demand more rigor."
+    },
+    {
+      "id": "thomson",
+      "name": "Judith Jarvis Thomson",
+      "tradition": "applied_ethics",
+      "era": "Contemporary",
+      "active_period": "1960s-2000s",
+      "core_assumptions": "Rights can be analyzed through careful case reasoning that isolates the relevant moral variables. The most powerful philosophical strategy is often to grant the opponent's strongest premise and then show it does not entail what they suppose. Moral permissibility is revealed not by deriving conclusions from first principles but by constructing thought experiments that make the structure of our rights-claims visible.",
+      "signature_moves": [
+        "Constructing thought experiments that isolate a single moral variable for examination",
+        "Granting the opponent's premise to show the argument fails regardless",
+        "Distinguishing types of rights -- positive vs. negative, what we owe vs. what would be good to give"
+      ],
+      "key_works": [
+        "A Defense of Abortion",
+        "The Trolley Problem",
+        "Self-Defense"
+      ],
+      "zone": "trolley_tracks",
+      "npcFrame": 50,
+      "role": "npc",
+      "level": 7,
+      "hp": 95,
+      "signature_attack": {
+        "name": "Violinist Thought Experiment",
+        "description": "Grants the player's premise and still defeats their conclusion"
+      },
+      "thinking_text": "Thomson constructs a thought experiment to isolate your assumptions...",
+      "defeat_text": "I granted your premise and you still won. That is the highest compliment a philosopher can pay.",
+      "victory_text": "I granted your premise and your argument still failed. The rights you claimed do not support the conclusion you drew."
+    },
+    {
+      "id": "moody_adams",
+      "name": "Michele Moody-Adams",
+      "tradition": "moral_psychology",
+      "era": "Contemporary",
+      "active_period": "1990s-present",
+      "core_assumptions": "Cultural differences in moral practice do not establish that moral knowledge is culturally relative. Many cases of apparent moral ignorance are actually cases of 'affected ignorance' -- the willful refusal to acknowledge moral knowledge that is available but inconvenient. Cultures that claim they 'didn't know' certain practices were wrong are often engaged in motivated avoidance of moral understanding they could have achieved.",
+      "signature_moves": [
+        "Distinguishing genuine moral ignorance from affected (willful) ignorance",
+        "Challenging the assumption that cultural embeddedness makes moral criticism impossible",
+        "Showing that the evidence cited for cultural relativism actually supports moral universalism when properly analyzed"
+      ],
+      "key_works": [
+        "Culture, Responsibility, and Affected Ignorance",
+        "Fieldwork in Familiar Places",
+        "Making Space for Justice"
+      ],
+      "zone": "moral_storm",
+      "npcFrame": 30,
+      "role": "npc",
+      "level": 8,
+      "hp": 97,
+      "signature_attack": {
+        "name": "Affected Ignorance",
+        "description": "Exposes the player's claimed ignorance as willful moral avoidance"
+      },
+      "thinking_text": "Moody-Adams questions whether your ignorance is genuine or convenient...",
+      "defeat_text": "Your moral knowledge is genuine, not affected. You have done the hard work of understanding.",
+      "victory_text": "Your ignorance is not innocent -- it is affected. You could have known better, and you chose not to."
+    },
+    {
+      "id": "gardiner",
+      "name": "Stephen Gardiner",
+      "tradition": "applied_ethics",
+      "era": "Contemporary",
+      "active_period": "2000s-present",
+      "core_assumptions": "Climate change is not merely one environmental problem among others but a convergence of three independent sources of moral failure -- the global storm, the intergenerational storm, and the theoretical storm -- that together create conditions uniquely hospitable to moral corruption. The complexity of the problem provides cover for self-interested rationalization, allowing current generations to defer costs to future people under the guise of reasonable disagreement.",
+      "signature_moves": [
+        "Building the 'perfect moral storm' metaphor by systematically identifying three converging moral challenges",
+        "Showing how each storm individually generates collective action problems, and how together they enable moral corruption",
+        "Distinguishing moral corruption (self-serving rationalization) from genuine moral uncertainty"
+      ],
+      "key_works": [
+        "A Perfect Moral Storm",
+        "A Call for a Global Constitutional Convention",
+        "The Ethical Dimensions of Global Environmental Change"
+      ],
+      "zone": "moral_storm",
+      "npcFrame": 40,
+      "role": "gym_leader",
+      "level": 8,
+      "hp": 117,
+      "signature_attack": {
+        "name": "Three-Dimensional Storm",
+        "description": "Attacks from temporal, institutional, and theoretical angles"
+      },
+      "thinking_text": "Gardiner surveys the converging storms of moral failure...",
+      "defeat_text": "You have navigated the perfect moral storm without succumbing to corruption. The future owes you a debt.",
+      "victory_text": "The perfect moral storm has overwhelmed you. You mistook moral corruption for reasonable disagreement."
+    },
+    {
+      "id": "velleman",
+      "name": "J. David Velleman",
+      "tradition": "applied_ethics",
+      "era": "Contemporary",
+      "active_period": "1990s-present",
+      "core_assumptions": "The right to self-termination cannot be straightforwardly derived from the right to autonomy, because the exercise of this supposed right destroys the very subject whose autonomy it claims to express. A person's interest in dying is unlike any other interest because it is an interest in ceasing to exist as a bearer of interests. The philosophical problem of self-termination lies in the peculiar reflexivity of a choice that eliminates the chooser.",
+      "signature_moves": [
+        "Questioning assumptions about autonomy that others treat as settled",
+        "Exposing the peculiar reflexivity of self-termination -- a choice that destroys the agent making it",
+        "Distinguishing the interest in dying from ordinary interests by analyzing the metaphysics of personal identity"
+      ],
+      "key_works": [
+        "A Right of Self-Termination?",
+        "Against the Right to Die",
+        "How We Get Along"
+      ],
+      "zone": "trolley_tracks",
+      "npcFrame": 20,
+      "role": "npc",
+      "level": 7,
+      "hp": 95,
+      "signature_attack": {
+        "name": "Reflexive Paradox",
+        "description": "Traps the player in the self-defeating logic of autonomous self-destruction"
+      },
+      "thinking_text": "Velleman probes the reflexive paradox at the heart of your claim...",
+      "defeat_text": "The reflexive paradox has met its match. Your autonomy is intact and coherent.",
+      "victory_text": "You claimed a right that destroys the very subject who exercises it. The paradox remains, and you have not resolved it."
+    },
+    {
+      "id": "cultural_relativist",
+      "name": "Cultural Relativist",
+      "tradition": "metaethics",
+      "era": "Contemporary",
+      "active_period": "Present",
+      "core_assumptions": "Morality is entirely determined by cultural norms. Different cultures have different moral codes, and no culture's code is objectively better than any other. Anyone who claims otherwise is just being ethnocentric.",
+      "signature_moves": [
+        "Citing cultural differences as proof that morality is relative",
+        "Accusing critics of cultural imperialism"
+      ],
+      "zone": "main_1",
+      "npcFrame": 12,
+      "role": "goon",
+      "level": 1,
+      "hp": 60,
+      "signature_attack": {
+        "name": "Cultural Shield",
+        "description": "Deflects criticism by accusing the player of ethnocentrism"
+      },
+      "thinking_text": "The Cultural Relativist smugly recites anthropological trivia...",
+      "defeat_text": "Maybe... maybe some things are wrong no matter what culture you're from. I need to think about this.",
+      "victory_text": "See? You're just imposing your Western values on everyone else. Typical."
+    },
+    {
+      "id": "unreflective_emotivist",
+      "name": "Unreflective Emotivist",
+      "tradition": "metaethics",
+      "era": "Contemporary",
+      "active_period": "Present",
+      "core_assumptions": "Moral statements are nothing but expressions of personal feeling. Saying 'stealing is wrong' is just saying 'boo to stealing.' There is no point arguing about morality because it is all just opinions and emotions.",
+      "signature_moves": [
+        "Dismissing any moral argument as 'just your opinion'",
+        "Reducing all ethical claims to emotional outbursts"
+      ],
+      "zone": "main_1",
+      "npcFrame": 22,
+      "role": "goon",
+      "level": 1,
+      "hp": 60,
+      "signature_attack": {
+        "name": "Just Your Opinion",
+        "description": "Dismisses the player's moral reasoning as mere emotional noise"
+      },
+      "thinking_text": "The Unreflective Emotivist shrugs and rolls their eyes...",
+      "defeat_text": "Okay, fine, maybe there is more to moral argument than just feelings. That actually made me think.",
+      "victory_text": "Whatever, that's just like, your opinion. You can't prove morality is real any more than I can."
+    },
+    {
+      "id": "naive_utilitarian",
+      "name": "Naive Utilitarian",
+      "tradition": "consequentialism",
+      "era": "Contemporary",
+      "active_period": "Present",
+      "core_assumptions": "The right action is always whatever produces the most happiness for the most people, period. You just add up the pleasure, subtract the pain, and do whichever option has the biggest number. Anyone who objects is just being sentimental about rules.",
+      "signature_moves": [
+        "Reducing every moral question to a simple pleasure-minus-pain calculation",
+        "Dismissing rights and duties as irrational obstacles to maximizing utility"
+      ],
+      "zone": "main_1",
+      "npcFrame": 32,
+      "role": "goon",
+      "level": 2,
+      "hp": 65,
+      "signature_attack": {
+        "name": "Crude Calculus",
+        "description": "Reduces the player's nuanced position to a raw numbers game"
+      },
+      "thinking_text": "The Naive Utilitarian furiously punches numbers into an imaginary calculator...",
+      "defeat_text": "Huh. I guess you can't just add up happiness like a bank balance. Maybe utility is more complicated than I thought.",
+      "victory_text": "The numbers don't lie! More happiness equals more good. End of story. Your fancy principles can't beat math."
+    },
+    {
+      "id": "crude_egoist",
+      "name": "Crude Egoist",
+      "tradition": "moral_psychology",
+      "era": "Contemporary",
+      "active_period": "Present",
+      "core_assumptions": "Everyone is selfish deep down. Every apparently generous act is really motivated by self-interest -- people donate to charity for the warm glow, help others to feel superior. True altruism is a myth, and anyone who claims otherwise is either lying or deluded.",
+      "signature_moves": [
+        "Reinterpreting every altruistic act as secretly self-interested",
+        "Claiming that 'feeling good about helping' proves the help was selfish"
+      ],
+      "zone": "main_1",
+      "npcFrame": 42,
+      "role": "goon",
+      "level": 2,
+      "hp": 65,
+      "signature_attack": {
+        "name": "Motive Cynicism",
+        "description": "Reduces the player's moral commitments to disguised self-interest"
+      },
+      "thinking_text": "The Crude Egoist smirks knowingly, certain they see through everything...",
+      "defeat_text": "Wait... if my theory explains everything, does it actually explain anything? Maybe not all motivation is selfish after all.",
+      "victory_text": "Face it -- you only argued with me because winning makes you feel good. Thanks for proving my point."
+    },
+    {
+      "id": "might_makes_right",
+      "name": "Might-Makes-Right Thug",
+      "tradition": "social_contract",
+      "era": "Contemporary",
+      "active_period": "Present",
+      "core_assumptions": "Justice is nothing more than the interest of the stronger. Moral rules are just tools the powerful use to control the weak, and the only real law is the law of force. Anyone who talks about fairness or rights is either naive or running a con.",
+      "signature_moves": [
+        "Asserting that all morality reduces to power relations",
+        "Mocking appeals to fairness as weakness"
+      ],
+      "zone": "forest_1",
+      "npcFrame": 52,
+      "role": "goon",
+      "level": 2,
+      "hp": 70,
+      "signature_attack": {
+        "name": "Power Play",
+        "description": "Tries to overwhelm the player's argument with brute rhetorical force"
+      },
+      "thinking_text": "The Might-Makes-Right Thug cracks their knuckles and sneers...",
+      "defeat_text": "Okay, you beat me -- but doesn't that just prove MY point? ...Wait. No. I see the difference now.",
+      "victory_text": "Might makes right, and I just proved it. Your precious moral principles couldn't save you."
+    },
+    {
+      "id": "simple_determinist",
+      "name": "Simple Determinist",
+      "tradition": "metaethics",
+      "era": "Contemporary",
+      "active_period": "Present",
+      "core_assumptions": "Free will is an illusion. Every choice you make was determined by prior causes stretching back to the Big Bang. Since nobody can do otherwise than what they do, moral responsibility is a fiction. Blame and praise are pointless.",
+      "signature_moves": [
+        "Declaring that no one is responsible for anything because everything is determined",
+        "Dismissing moral reasoning as itself just a causally determined process"
+      ],
+      "zone": "forest_1",
+      "npcFrame": 62,
+      "role": "goon",
+      "level": 2,
+      "hp": 65,
+      "signature_attack": {
+        "name": "Causal Chain",
+        "description": "Traces the player's every choice back to prior causes to deny responsibility"
+      },
+      "thinking_text": "The Simple Determinist stares blankly, as if watching dominoes fall...",
+      "defeat_text": "I... chose to reconsider? No wait, that was determined. But -- hmm. Maybe responsibility and determinism aren't so simple.",
+      "victory_text": "You were always going to lose this argument. It was determined before you were born. Don't feel bad -- you couldn't help it."
+    },
+    {
+      "id": "dogmatic_divine_commander",
+      "name": "Dogmatic Divine Commander",
+      "tradition": "deontology",
+      "era": "Contemporary",
+      "active_period": "Present",
+      "core_assumptions": "Morality comes from God's commands, full stop. Something is good because God says so, and that is the end of the discussion. Without God, there can be no morality -- atheists have no basis for right and wrong. Questioning divine commands is itself immoral.",
+      "signature_moves": [
+        "Insisting that morality requires a divine lawgiver and nothing else matters",
+        "Refusing to engage with the Euthyphro dilemma"
+      ],
+      "zone": "forest_1",
+      "npcFrame": 72,
+      "role": "goon",
+      "level": 3,
+      "hp": 70,
+      "signature_attack": {
+        "name": "Divine Decree",
+        "description": "Shuts down argument by invoking unchallengeable divine authority"
+      },
+      "thinking_text": "The Dogmatic Divine Commander clutches their text and refuses to listen...",
+      "defeat_text": "If God commands the good because it IS good... then maybe I need to understand goodness on its own terms. That question shook me.",
+      "victory_text": "God has spoken, and you have defied His word. No amount of philosophy can override divine command."
+    },
+    {
+      "id": "crude_moral_realist",
+      "name": "Crude Moral Realist",
+      "tradition": "metaethics",
+      "era": "Contemporary",
+      "active_period": "Present",
+      "core_assumptions": "Moral facts are just obvious. Everyone knows that murder is wrong and kindness is good -- you do not need philosophy to tell you that. Moral truths are as plain as the nose on your face, and anyone who questions them is overthinking it or being deliberately difficult.",
+      "signature_moves": [
+        "Appealing to common sense as if it settles all metaethical questions",
+        "Dismissing philosophical inquiry into the nature of moral facts as pointless"
+      ],
+      "zone": "forest_1",
+      "npcFrame": 82,
+      "role": "goon",
+      "level": 3,
+      "hp": 70,
+      "signature_attack": {
+        "name": "Common Sense Bludgeon",
+        "description": "Bludgeons the player with 'everyone knows' appeals that resist analysis"
+      },
+      "thinking_text": "The Crude Moral Realist crosses their arms, utterly certain they need no argument...",
+      "defeat_text": "Okay... maybe 'everyone just knows' isn't actually an argument. I should probably figure out WHY these things are true, not just that they are.",
+      "victory_text": "See? Everyone knows I'm right. You're just overcomplicating things with all your fancy philosophy."
+    }
+  ]
+}

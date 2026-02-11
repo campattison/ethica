@@ -1,0 +1,419 @@
+const express = require('express');
+const router = express.Router();
+const { v4: uuidv4 } = require('uuid');
+const cliBridge = require('../services/cli-bridge');
+const sessionManager = require('../services/session-manager');
+const battleEngine = require('../services/battle-engine');
+const promptRegistry = require('../prompts/registry');
+
+/**
+ * POST /api/battle/start
+ * Start a new battle with a philosopher.
+ * Body: { playerId, philosopherId }
+ */
+router.post('/start', (req, res) => {
+  const { playerId = 'default', philosopherId } = req.body;
+
+  if (!philosopherId) {
+    return res.status(400).json({ error: 'philosopherId required' });
+  }
+
+  // Load philosopher data (from client-side philosophers.json via request or preloaded)
+  const philosopherData = req.body.philosopherData || {
+    id: philosopherId,
+    name: philosopherId,
+    tradition: 'deontology',
+    level: 1,
+  };
+
+  const battleId = uuidv4();
+  const battle = battleEngine.startBattle(battleId, philosopherData);
+
+  // Clear any previous dialogue session for clean battle context
+  sessionManager.clearSession(playerId, `battle:${philosopherId}`);
+
+  res.json({
+    battleId,
+    battle: {
+      playerHp: battle.playerHp,
+      philosopherHp: battle.philosopherHp,
+      exchanges: battle.exchanges,
+      maxExchanges: battle.maxExchanges,
+      status: battle.status,
+    },
+  });
+});
+
+/**
+ * POST /api/battle/move
+ * SSE endpoint — philosopher responds to player's move.
+ * Body: { battleId, playerId, philosopherId, moveType, argument, frameworkTradition? }
+ */
+router.post('/move', async (req, res) => {
+  const { battleId, playerId = 'default', philosopherId, moveType, argument, frameworkTradition, beliefs } = req.body;
+
+  // argument is only required for non-agree, non-toolkit moves
+  if (!battleId || !philosopherId || !moveType) {
+    return res.status(400).json({ error: 'battleId, philosopherId, and moveType required' });
+  }
+  const isToolkit = argument === '[TOOLKIT]';
+  const allyMatch = argument ? argument.match(/^\[PHILOSOPHER_ALLY:([a-z0-9_-]+)\]$/i) : null;
+  const isPhilosopherAlly = !!allyMatch;
+  const allyPhilosopherId = allyMatch ? allyMatch[1] : null;
+  if (moveType !== 'agree' && moveType !== 'reconstruct' && !argument && !isToolkit) {
+    return res.status(400).json({ error: 'argument required for non-agree, non-reconstruct moves' });
+  }
+  if (moveType === 'reconstruct' && !argument) {
+    return res.status(400).json({ error: 'reconstruction argument required for reconstruct moves' });
+  }
+
+  const battle = battleEngine.getBattle(battleId);
+  if (!battle) {
+    return res.status(404).json({ error: 'Battle not found' });
+  }
+
+  // --- Validate prompts before committing to SSE ---
+  const systemPrompt = (moveType !== 'agree' && moveType !== 'reconstruct') ? promptRegistry.getPrompt(philosopherId) : null;
+  if (moveType !== 'agree' && moveType !== 'reconstruct' && !systemPrompt) {
+    return res.status(404).json({ error: `No prompt found for philosopher: ${philosopherId}` });
+  }
+  if (isPhilosopherAlly && !promptRegistry.getPrompt(allyPhilosopherId)) {
+    return res.status(400).json({ error: `No prompt found for ally philosopher: ${allyPhilosopherId}` });
+  }
+
+  // SSE setup
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache',
+    Connection: 'keep-alive',
+    'Access-Control-Allow-Origin': '*',
+  });
+
+  // --- RECONSTRUCT MOVE: special branch ---
+  if (moveType === 'reconstruct') {
+    // Get the philosopher's last response from session history
+    const history = sessionManager.getHistory(playerId, `battle:${philosopherId}`);
+    const lastPhilosopherMsg = [...history].reverse().find(m => m.role === 'assistant');
+    const lastStatement = lastPhilosopherMsg ? lastPhilosopherMsg.content : '';
+
+    if (!lastStatement) {
+      res.write(`data: ${JSON.stringify({ type: 'error', error: 'No philosopher statement to reconstruct' })}\n\n`);
+      res.end();
+      return;
+    }
+
+    const reconstructPrompt = promptRegistry.getReconstructJudgePrompt();
+
+    // Send the philosopher's statement to the client
+    res.write(`data: ${JSON.stringify({ type: 'philosopher_statement', statement: lastStatement })}\n\n`);
+    res.write(`data: ${JSON.stringify({ type: 'judging' })}\n\n`);
+
+    cliBridge
+      .queryReconstructJudge(
+        reconstructPrompt,
+        lastStatement,
+        argument,
+        battle.philosopher.name || philosopherId
+      )
+      .then((judgeScores) => {
+        // Send the reconstruct judge result
+        res.write(`data: ${JSON.stringify({ type: 'reconstruct_result', judgeScores })}\n\n`);
+
+        // Process in battle engine
+        const result = battleEngine.processReconstructExchange(battleId, judgeScores, argument, '');
+
+        res.write(`data: ${JSON.stringify({
+          type: 'result',
+          judgeScores,
+          damage: result.damage,
+          battle: result.battle,
+          oneShot: result.oneShot,
+        })}\n\n`);
+
+        // If battle ended, include rewards
+        if (result.battle.status !== 'active') {
+          const reward = battleEngine.endBattle(battleId);
+          res.write(`data: ${JSON.stringify({ type: 'battle_end', reward })}\n\n`);
+        }
+
+        res.write(`data: ${JSON.stringify({ type: 'done' })}\n\n`);
+        res.end();
+      })
+      .catch((err) => {
+        console.error('Reconstruct judge error:', err.message);
+        res.write(`data: ${JSON.stringify({ type: 'error', error: err.message })}\n\n`);
+        res.end();
+      });
+
+    req.on('close', () => {});
+    return;
+  }
+
+  // --- AGREE MOVE: special branch ---
+  if (moveType === 'agree') {
+    // Get the philosopher's last response from session history
+    const history = sessionManager.getHistory(playerId, `battle:${philosopherId}`);
+    const lastPhilosopherMsg = [...history].reverse().find(m => m.role === 'assistant');
+    const lastStatement = lastPhilosopherMsg ? lastPhilosopherMsg.content : '';
+
+    if (!lastStatement) {
+      res.write(`data: ${JSON.stringify({ type: 'error', error: 'No philosopher statement to agree with' })}\n\n`);
+      res.end();
+      return;
+    }
+
+    const agreePrompt = promptRegistry.getAgreeJudgePrompt();
+
+    cliBridge
+      .queryAgreeJudge(
+        agreePrompt,
+        lastStatement,
+        battle.philosopher.name || philosopherId,
+        beliefs || []
+      )
+      .then((agreeResult) => {
+        // Send the agree analysis result
+        res.write(`data: ${JSON.stringify({ type: 'agree_result', agreeResult })}\n\n`);
+
+        // Process in battle engine
+        const result = battleEngine.processAgreeExchange(battleId, agreeResult);
+
+        res.write(`data: ${JSON.stringify({
+          type: 'result',
+          damage: result.damage,
+          battle: result.battle,
+        })}\n\n`);
+
+        // If battle ended, include rewards
+        if (result.battle.status !== 'active') {
+          const reward = battleEngine.endBattle(battleId);
+          res.write(`data: ${JSON.stringify({ type: 'battle_end', reward })}\n\n`);
+        }
+
+        res.write(`data: ${JSON.stringify({ type: 'done' })}\n\n`);
+        res.end();
+      })
+      .catch((err) => {
+        console.error('Agree judge error:', err.message);
+        res.write(`data: ${JSON.stringify({ type: 'error', error: err.message })}\n\n`);
+        res.end();
+      });
+
+    req.on('close', () => {});
+    return;
+  }
+
+  // --- OPENING MOVE: philosopher presents position, no damage ---
+  if (moveType === 'opening') {
+    const openingContext = `You are beginning a philosophical debate. Present your core philosophical position clearly and compellingly. This is your opening statement — lay out what you believe and why. Keep it focused: state one central claim and your strongest reason for holding it. Keep your response under 200 words.`;
+
+    const history = sessionManager.getHistory(playerId, `battle:${philosopherId}`);
+    let philosopherResponse = '';
+
+    cliBridge
+      .queryPhilosopher(systemPrompt + '\n\n' + openingContext, history, argument, (chunk) => {
+        philosopherResponse += chunk;
+        res.write(`data: ${JSON.stringify({ type: 'text', text: chunk })}\n\n`);
+      })
+      .then(() => {
+        sessionManager.addMessage(playerId, `battle:${philosopherId}`, 'assistant', philosopherResponse);
+        // No judge, no damage — just send current battle state unchanged
+        res.write(`data: ${JSON.stringify({
+          type: 'result',
+          battle: {
+            playerHp: battle.playerHp,
+            philosopherHp: battle.philosopherHp,
+            exchanges: battle.exchanges,
+            maxExchanges: battle.maxExchanges,
+            status: battle.status,
+          },
+        })}\n\n`);
+        res.write(`data: ${JSON.stringify({ type: 'done' })}\n\n`);
+        res.end();
+      })
+      .catch((err) => {
+        console.error('Opening move error:', err.message);
+        res.write(`data: ${JSON.stringify({ type: 'error', error: err.message })}\n\n`);
+        res.end();
+      });
+
+    req.on('close', () => {});
+    return;
+  }
+
+  // --- STANDARD MOVES: existing flow ---
+
+  // Auto-generate argument if toolkit or philosopher ally
+  let finalArgument = argument;
+  if (isToolkit) {
+    const history = sessionManager.getHistory(playerId, `battle:${philosopherId}`);
+    const lastPhilMsg = [...history].reverse().find(m => m.role === 'assistant');
+    const moveNames = { counterexample: 'counterexample', reductio: 'reductio ad absurdum', socratic_questioning: 'Socratic question', framework_shift: 'framework shift' };
+    const toolkitPrompt = `You are a philosophy student's toolkit. Generate a strong, concise ${moveNames[moveType] || moveType} argument against this philosopher's position. The philosopher just said: "${lastPhilMsg ? lastPhilMsg.content : 'their opening position'}". Write ONLY the argument itself in 2-3 sentences. Be philosophically rigorous.`;
+    try {
+      finalArgument = await cliBridge.queryClaudeRaw(toolkitPrompt, { timeout: 15000 });
+      res.write(`data: ${JSON.stringify({ type: 'toolkit_argument', argument: finalArgument })}\n\n`);
+    } catch (err) {
+      finalArgument = `Consider whether your position truly holds under scrutiny. A ${moveType} analysis reveals potential weaknesses in your reasoning.`;
+      res.write(`data: ${JSON.stringify({ type: 'toolkit_argument', argument: finalArgument })}\n\n`);
+    }
+  } else if (isPhilosopherAlly) {
+    // Generate argument in the captured ally philosopher's voice
+    const allyPrompt = promptRegistry.getPrompt(allyPhilosopherId);
+    const history = sessionManager.getHistory(playerId, `battle:${philosopherId}`);
+    const lastPhilMsg = [...history].reverse().find(m => m.role === 'assistant');
+    const opponentName = battle.philosopher.name || philosopherId;
+    const moveNames = {
+      counterexample: 'counterexample',
+      reductio: 'reductio ad absurdum',
+      socratic_questioning: 'Socratic question',
+      framework_shift: 'framework shift',
+    };
+
+    const allyArgumentPrompt = `${allyPrompt}
+
+---
+
+BATTLE CONTEXT: You have been captured by a philosophy student and now fight as their ally. You are deployed to argue against ${opponentName} on the student's behalf.
+
+${lastPhilMsg ? `Your opponent (${opponentName}) just said:\n"${lastPhilMsg.content}"` : `You are responding to ${opponentName}'s opening position.`}
+
+The student wants you to use a **${moveNames[moveType] || moveType}** argument. Argue in your own philosophical voice, drawing from your actual positions and works. Write ONLY the argument itself (2-4 sentences). Be rigorous and stay in character.`;
+
+    try {
+      finalArgument = await cliBridge.queryClaudeRaw(allyArgumentPrompt, { timeout: 30000 });
+      if (!finalArgument || !finalArgument.trim()) {
+        finalArgument = `I must challenge this position. A careful ${moveNames[moveType] || moveType} analysis reveals it fails to account for crucial philosophical considerations.`;
+      }
+      res.write(`data: ${JSON.stringify({ type: 'toolkit_argument', argument: finalArgument })}\n\n`);
+    } catch (err) {
+      console.error('[Battle] Philosopher ally generation failed:', err.message);
+      finalArgument = `I must challenge this position. A careful ${moveNames[moveType] || moveType} analysis reveals it fails to account for crucial philosophical considerations.`;
+      res.write(`data: ${JSON.stringify({ type: 'toolkit_argument', argument: finalArgument })}\n\n`);
+    }
+  }
+
+  // Build battle context
+  const allyDisplayName = allyPhilosopherId
+    ? allyPhilosopherId.charAt(0).toUpperCase() + allyPhilosopherId.slice(1)
+    : null;
+  const battleContext = isPhilosopherAlly
+    ? `You are in a philosophical debate battle. The student has deployed their captured ally, ${allyDisplayName}, to argue against you. ${allyDisplayName} has used a "${moveType}" move.
+${allyDisplayName}'s argument: "${finalArgument}"
+
+Respond in character. You are now debating a fellow philosopher, not just a student — match their level. Defend your position rigorously.
+${battle.shouldSignatureMove ? '\n[USE YOUR SIGNATURE MOVE — your conviction is being challenged at its core. Deploy your most powerful philosophical argument.]' : ''}
+Keep your response under 300 words.`
+    : `You are in a philosophical debate battle. The student has used the move type "${moveType}".
+Their argument: "${finalArgument}"
+
+Respond in character. Defend your philosophical position. Be rigorous but educational.
+${battle.shouldSignatureMove ? '\n[USE YOUR SIGNATURE MOVE — your conviction is being challenged at its core. Deploy your most powerful philosophical argument.]' : ''}
+Keep your response under 300 words.`;
+
+  const history = sessionManager.getHistory(playerId, `battle:${philosopherId}`);
+  sessionManager.addMessage(playerId, `battle:${philosopherId}`, 'user', `[${moveType}] ${finalArgument}`);
+
+  let philosopherResponse = '';
+
+  cliBridge
+    .queryPhilosopher(systemPrompt + '\n\n' + battleContext, history, finalArgument, (chunk) => {
+      philosopherResponse += chunk;
+      res.write(`data: ${JSON.stringify({ type: 'text', text: chunk })}\n\n`);
+    })
+    .then(async () => {
+      // Save philosopher response
+      sessionManager.addMessage(playerId, `battle:${philosopherId}`, 'assistant', philosopherResponse);
+
+      // Now get judge evaluation
+      res.write(`data: ${JSON.stringify({ type: 'judging' })}\n\n`);
+
+      try {
+        const judgeScores = await cliBridge.queryJudge(
+          promptRegistry.getJudgePrompt(),
+          philosopherResponse,
+          finalArgument,
+          moveType,
+          battle.philosopher.name || philosopherId
+        );
+
+        // Process exchange in battle engine
+        const result = battleEngine.processExchange(
+          battleId,
+          judgeScores,
+          moveType,
+          finalArgument,
+          philosopherResponse,
+          frameworkTradition
+        );
+
+        res.write(`data: ${JSON.stringify({
+          type: 'result',
+          judgeScores,
+          damage: result.damage,
+          battle: result.battle,
+          combo: result.combo,
+          shouldSignatureMove: result.shouldSignatureMove,
+        })}\n\n`);
+
+        // If battle ended, include rewards
+        if (result.battle.status !== 'active') {
+          const reward = battleEngine.endBattle(battleId);
+          res.write(`data: ${JSON.stringify({ type: 'battle_end', reward })}\n\n`);
+        }
+
+        res.write(`data: ${JSON.stringify({ type: 'done' })}\n\n`);
+        res.end();
+      } catch (judgeErr) {
+        console.error('Judge error:', judgeErr.message);
+        // Fallback: assign moderate scores
+        const fallbackScores = {
+          logical_validity: 5, engagement: 5, philosophical_precision: 5,
+          rhetorical_clarity: 5, originality: 5, dialectical_awareness: 5,
+          commentary: 'The judge could not fully evaluate this exchange.',
+          philosopher_reaction: 'The philosopher considers your words carefully.',
+        };
+        const result = battleEngine.processExchange(
+          battleId, fallbackScores, moveType, finalArgument, philosopherResponse, frameworkTradition
+        );
+        res.write(`data: ${JSON.stringify({
+          type: 'result', judgeScores: fallbackScores, damage: result.damage,
+          battle: result.battle, combo: result.combo, shouldSignatureMove: result.shouldSignatureMove,
+        })}\n\n`);
+        if (result.battle.status !== 'active') {
+          const reward = battleEngine.endBattle(battleId);
+          res.write(`data: ${JSON.stringify({ type: 'battle_end', reward })}\n\n`);
+        }
+        res.write(`data: ${JSON.stringify({ type: 'done' })}\n\n`);
+        res.end();
+      }
+    })
+    .catch((err) => {
+      console.error('Battle move error:', err.message);
+      res.write(`data: ${JSON.stringify({ type: 'error', error: err.message })}\n\n`);
+      res.end();
+    });
+
+  req.on('close', () => {});
+});
+
+/**
+ * GET /api/battle/:battleId
+ * Get current battle state.
+ */
+router.get('/:battleId', (req, res) => {
+  const battle = battleEngine.getBattle(req.params.battleId);
+  if (!battle) {
+    return res.status(404).json({ error: 'Battle not found' });
+  }
+  res.json({
+    playerHp: battle.playerHp,
+    philosopherHp: battle.philosopherHp,
+    exchanges: battle.exchanges,
+    maxExchanges: battle.maxExchanges,
+    status: battle.status,
+    scores: battle.scores,
+  });
+});
+
+module.exports = router;

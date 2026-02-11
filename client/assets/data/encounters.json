@@ -1,0 +1,20 @@
+{
+  "1": [
+    ["hobbes", 40],
+    ["hume", 30],
+    ["dewey", 20],
+    ["stevenson", 10]
+  ],
+  "2": [
+    ["moore", 35],
+    ["aristotle", 30],
+    ["anscombe", 25],
+    ["mcdowell", 10]
+  ],
+  "3": [
+    ["nietzsche", 25],
+    ["wolf", 30],
+    ["anscombe", 25],
+    ["wiggins", 20]
+  ]
+}
