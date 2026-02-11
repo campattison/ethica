@@ -1331,11 +1331,6 @@ export class DebateScene extends BaseScene {
         this._controls.lockInput = true;
         this.#battleMenu.hideMainBattleMenu();
 
-        // Show the philosopher's last statement
-        const history = sessionManager.getHistory
-          ? null // session history is server-side; use the displayed dialogue text
-          : null;
-
         // Use the dialogue text already displayed as context
         const currentDialogue = this.#dialogueText.text;
         const header = 'RECONSTRUCT THIS ARGUMENT:';

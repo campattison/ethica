@@ -80,7 +80,11 @@ export class StateMachine {
 
     if (this.#currentState.onEnter) {
       console.log(`[${StateMachine.name}-${this.#id}:${methodName}] ${this.#currentState.name} on enter invoked`);
-      this.#currentState.onEnter();
+      try {
+        this.#currentState.onEnter();
+      } catch (err) {
+        console.error(`[${StateMachine.name}-${this.#id}:${methodName}] error in ${this.#currentState.name} onEnter:`, err);
+      }
     }
 
     this.#isChangingState = false;
