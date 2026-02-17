@@ -626,16 +626,28 @@ export class WorldScene extends BaseScene {
 
       const philosopher = DataUtils.getPhilosopherById(this, randomPhilosopherId);
       if (philosopher) {
-        /** @type {import('./debate-scene.js').DebateSceneData} */
-        const debateData = {
-          philosopher: philosopher,
-          npcFrame: philosopher.npcFrame,
-          isWild: true,
-        };
-        this.cameras.main.fadeOut(2000);
-        this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-          this.scene.start(SCENE_KEYS.DEBATE_SCENE, debateData);
-        });
+        if (philosopher.role === 'quiz_goon') {
+          const quizData = {
+            philosopher: philosopher,
+            npcFrame: philosopher.npcFrame,
+            isWild: true,
+          };
+          this.cameras.main.fadeOut(2000);
+          this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+            this.scene.start(SCENE_KEYS.QUIZ_BATTLE_SCENE, quizData);
+          });
+        } else {
+          /** @type {import('./debate-scene.js').DebateSceneData} */
+          const debateData = {
+            philosopher: philosopher,
+            npcFrame: philosopher.npcFrame,
+            isWild: true,
+          };
+          this.cameras.main.fadeOut(2000);
+          this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+            this.scene.start(SCENE_KEYS.DEBATE_SCENE, debateData);
+          });
+        }
       }
     }
   }
@@ -1246,6 +1258,12 @@ export class WorldScene extends BaseScene {
     dataManager.addToolkitItems('reductio', 2);
     dataManager.addToolkitItems('socratic_questioning', 2);
     dataManager.addToolkitItems('framework_shift', 2);
+
+    // Grant 2 damaged balls for capturing philosophers
+    const damagedBall = DataUtils.getItem(this, 2);
+    if (damagedBall) {
+      dataManager.addItem(damagedBall, 2);
+    }
 
     this.#isProcessingCutSceneEvent = false;
     this.#handleCutSceneInteraction();

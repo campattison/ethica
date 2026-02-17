@@ -25,6 +25,7 @@ promptRegistry.load();
 // Routes
 app.use('/api/dialogue', require('./routes/dialogue'));
 app.use('/api/battle', require('./routes/battle'));
+app.use('/api/quiz', require('./routes/quiz'));
 
 // Health check / status
 app.get('/api/status', (req, res) => {

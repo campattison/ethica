@@ -5,6 +5,7 @@ const cliBridge = require('../services/cli-bridge');
 const sessionManager = require('../services/session-manager');
 const battleEngine = require('../services/battle-engine');
 const promptRegistry = require('../prompts/registry');
+const ARGUMENT_FORMS = require('../data/argument-forms');
 
 /**
  * POST /api/battle/start
@@ -50,7 +51,7 @@ router.post('/start', (req, res) => {
  * Body: { battleId, playerId, philosopherId, moveType, argument, frameworkTradition? }
  */
 router.post('/move', async (req, res) => {
-  const { battleId, playerId = 'default', philosopherId, moveType, argument, frameworkTradition, beliefs } = req.body;
+  const { battleId, playerId = 'default', philosopherId, moveType, argument, frameworkTradition, beliefs, openingStatement } = req.body;
 
   // argument is only required for non-agree, non-toolkit moves
   if (!battleId || !philosopherId || !moveType) {
@@ -243,6 +244,15 @@ router.post('/move', async (req, res) => {
 
   // --- STANDARD MOVES: existing flow ---
 
+  // If this is the first move and the client sent a curated opening statement,
+  // inject it into the session history so the LLM has context
+  if (openingStatement) {
+    const history = sessionManager.getHistory(playerId, `battle:${philosopherId}`);
+    if (history.length === 0) {
+      sessionManager.addMessage(playerId, `battle:${philosopherId}`, 'assistant', openingStatement);
+    }
+  }
+
   // Auto-generate argument if toolkit or philosopher ally
   let finalArgument = argument;
   if (isToolkit) {
@@ -329,12 +339,18 @@ Keep your response under 300 words.`;
       res.write(`data: ${JSON.stringify({ type: 'judging' })}\n\n`);
 
       try {
+        // Collect previous commentary so the judge doesn't repeat itself
+        const previousCommentary = battle.scores
+          .map(s => s.commentary)
+          .filter(Boolean);
+
         const judgeScores = await cliBridge.queryJudge(
           promptRegistry.getJudgePrompt(),
           philosopherResponse,
           finalArgument,
           moveType,
-          battle.philosopher.name || philosopherId
+          battle.philosopher.name || philosopherId,
+          previousCommentary
         );
 
         // Process exchange in battle engine
@@ -362,6 +378,24 @@ Keep your response under 300 words.`;
           res.write(`data: ${JSON.stringify({ type: 'battle_end', reward })}\n\n`);
         }
 
+        // Suggest moves for next round (runs while player reads judge overlay)
+        if (result.battle.status === 'active' && philosopherResponse) {
+          try {
+            const suggesterPrompt = promptRegistry.getMoveSuggesterPrompt();
+            if (suggesterPrompt) {
+              const suggestions = await cliBridge.querySuggestMoves(
+                suggesterPrompt,
+                ARGUMENT_FORMS,
+                philosopherResponse
+              );
+              res.write(`data: ${JSON.stringify({ type: 'move_suggestions', suggestions })}\n\n`);
+            }
+          } catch (suggestErr) {
+            console.warn('Move suggestion failed (non-fatal):', suggestErr.message);
+            // Non-fatal — client falls back to static menu
+          }
+        }
+
         res.write(`data: ${JSON.stringify({ type: 'done' })}\n\n`);
         res.end();
       } catch (judgeErr) {
@@ -383,6 +417,22 @@ Keep your response under 300 words.`;
         if (result.battle.status !== 'active') {
           const reward = battleEngine.endBattle(battleId);
           res.write(`data: ${JSON.stringify({ type: 'battle_end', reward })}\n\n`);
+        }
+        // Suggest moves for next round (fallback path)
+        if (result.battle.status === 'active' && philosopherResponse) {
+          try {
+            const suggesterPrompt = promptRegistry.getMoveSuggesterPrompt();
+            if (suggesterPrompt) {
+              const suggestions = await cliBridge.querySuggestMoves(
+                suggesterPrompt,
+                ARGUMENT_FORMS,
+                philosopherResponse
+              );
+              res.write(`data: ${JSON.stringify({ type: 'move_suggestions', suggestions })}\n\n`);
+            }
+          } catch (suggestErr) {
+            console.warn('Move suggestion failed (non-fatal):', suggestErr.message);
+          }
         }
         res.write(`data: ${JSON.stringify({ type: 'done' })}\n\n`);
         res.end();

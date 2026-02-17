@@ -90,6 +90,8 @@ export class BattleMenu {
    * @param {() => void} [options.onSwitchSelected] callback when SWITCH is chosen — if provided, replaces switch flag
    * @param {string} [options.infoLine1] first line of info pane prompt (default: "what should")
    * @param {string} [options.infoLine2] second line of info pane prompt (default: "[name] do next?")
+   * @param {object} [options.attackTextStyle] override text style for attack sub-menu labels
+   * @param {number} [options.attackColumnX] x position for right-column attack labels (default: 240)
    */
   constructor(scene, activePlayerMonster, skipBattleAnimations = false, isTrainerBattle = false, options = {}) {
     this.#scene = scene;
@@ -118,6 +120,8 @@ export class BattleMenu {
       onSwitchSelected: options?.onSwitchSelected ?? null,
       infoLine1: options?.infoLine1 ?? 'what should',
       infoLine2: options?.infoLine2 ?? `${activePlayerMonster.name} do next?`,
+      attackTextStyle: options?.attackTextStyle ?? null,
+      attackColumnX: options?.attackColumnX ?? 240,
     };
     this.#createMainInfoPane();
     this.#createMainBattleMenu();
@@ -444,11 +448,16 @@ export class BattleMenu {
       attackNames.push(this.#activePlayerMonster.attacks[i]?.name || '-');
     }
 
+    const atkStyle = this.#customOptions.attackTextStyle
+      ? { ...BATTLE_UI_TEXT_STYLE, ...this.#customOptions.attackTextStyle }
+      : BATTLE_UI_TEXT_STYLE;
+    const atkColX = this.#customOptions.attackColumnX;
+
     this.#moveSelectionSubBattleMenuPhaserContainerGameObject = this.#scene.add.container(0, 448, [
-      this.#scene.add.text(55, 22, attackNames[0], BATTLE_UI_TEXT_STYLE),
-      this.#scene.add.text(240, 22, attackNames[1], BATTLE_UI_TEXT_STYLE),
-      this.#scene.add.text(55, 70, attackNames[2], BATTLE_UI_TEXT_STYLE),
-      this.#scene.add.text(240, 70, attackNames[3], BATTLE_UI_TEXT_STYLE),
+      this.#scene.add.text(55, 22, attackNames[0], atkStyle),
+      this.#scene.add.text(atkColX, 22, attackNames[1], atkStyle),
+      this.#scene.add.text(55, 70, attackNames[2], atkStyle),
+      this.#scene.add.text(atkColX, 70, attackNames[3], atkStyle),
       this.#attackBattleMenuCursorPhaserImageGameObject,
     ]);
     this.hideMonsterAttackSubMenu();
@@ -687,6 +696,7 @@ export class BattleMenu {
       return;
     }
 
+    const atkCursorColX = this.#customOptions.attackColumnX - 12;
     switch (this.#selectedAttackMenuOption) {
       case ATTACK_MOVE_OPTIONS.MOVE_1:
         this.#attackBattleMenuCursorPhaserImageGameObject.setPosition(
@@ -695,13 +705,13 @@ export class BattleMenu {
         );
         return;
       case ATTACK_MOVE_OPTIONS.MOVE_2:
-        this.#attackBattleMenuCursorPhaserImageGameObject.setPosition(228, ATTACK_MENU_CURSOR_POS.y);
+        this.#attackBattleMenuCursorPhaserImageGameObject.setPosition(atkCursorColX, ATTACK_MENU_CURSOR_POS.y);
         return;
       case ATTACK_MOVE_OPTIONS.MOVE_3:
         this.#attackBattleMenuCursorPhaserImageGameObject.setPosition(ATTACK_MENU_CURSOR_POS.x, 86);
         return;
       case ATTACK_MOVE_OPTIONS.MOVE_4:
-        this.#attackBattleMenuCursorPhaserImageGameObject.setPosition(228, 86);
+        this.#attackBattleMenuCursorPhaserImageGameObject.setPosition(atkCursorColX, 86);
         return;
       default:
         exhaustiveGuard(this.#selectedAttackMenuOption);

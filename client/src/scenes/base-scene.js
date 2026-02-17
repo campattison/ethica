@@ -1,9 +1,12 @@
 import Phaser from '../lib/phaser.js';
 import { Controls } from '../utils/controls.js';
+import { SCENE_KEYS } from './scene-keys.js';
 
 export class BaseScene extends Phaser.Scene {
   /** @protected @type {Controls} */
   _controls;
+  /** @protected @type {boolean} - Set to false in subclasses that handle ESC themselves */
+  _pauseEnabled = true;
 
   /**
    * @param {string | Phaser.Types.Scenes.SettingsConfig} [config]
@@ -56,16 +59,26 @@ export class BaseScene extends Phaser.Scene {
       return;
     }
 
-    if (!this._controls.wasFKeyPressed()) {
-      return;
+    // Fullscreen toggle
+    if (this._controls.wasFKeyPressed()) {
+      if (this.scale.isFullscreen) {
+        this.scale.stopFullscreen();
+      } else {
+        this.scale.startFullscreen();
+      }
     }
 
-    if (this.scale.isFullscreen) {
-      this.scale.stopFullscreen();
-      return;
+    // Global ESC → pause menu
+    if (
+      this._pauseEnabled &&
+      this._controls.wasEscKeyPressed() &&
+      !this.scene.isActive(SCENE_KEYS.PAUSE_MENU_SCENE)
+    ) {
+      this.scene.pause(this.scene.key);
+      this.scene.launch(SCENE_KEYS.PAUSE_MENU_SCENE, {
+        previousSceneName: this.scene.key,
+      });
     }
-
-    this.scale.startFullscreen();
   }
 
   /**

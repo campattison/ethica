@@ -26,6 +26,7 @@ const MOVE_BONUSES = {
   reductio:            { bonus_dim: 'logical_validity', bonus: 2, risk_dim: 'engagement', risk: -3 },
   socratic_questioning: { bonus_dim: 'dialectical_awareness', bonus: 2, damage_mult: 0.7, debuff: true },
   framework_shift:     { bonus_dim: 'originality', bonus: 2, risk_dim: 'engagement', risk: -2, type_check: true },
+  free_form:           { bonus_dim: null, bonus: 0, risk_dim: null, risk: 0 },
 };
 
 const DEFAULT_PLAYER_HP = 100;
@@ -43,13 +44,15 @@ class BattleEngine {
    * Start a new battle.
    */
   startBattle(battleId, philosopherData) {
+    const role = philosopherData.role || '';
+    const maxExchanges = role === 'goon' ? 3 : MAX_EXCHANGES;
     const state = {
       id: battleId,
       philosopher: philosopherData,
       playerHp: DEFAULT_PLAYER_HP,
       philosopherHp: DEFAULT_PHILOSOPHER_HP,
       exchanges: 0,
-      maxExchanges: MAX_EXCHANGES,
+      maxExchanges,
       playerMoves: [],
       philosopherMoves: [],
       scores: [],

@@ -12,6 +12,12 @@ class PromptRegistry {
     this.judgePrompt = '';
     this.agreeJudgePrompt = '';
     this.reconstructJudgePrompt = '';
+    this.quizRecallJudgePrompt = '';
+    this.quizObjectionJudgePrompt = '';
+    this.quizReconstructJudgePrompt = '';
+    this.quizDistinguishJudgePrompt = '';
+    this.quizApplyJudgePrompt = '';
+    this.moveSuggesterPrompt = '';
     this.loaded = false;
   }
 
@@ -53,6 +59,32 @@ class PromptRegistry {
       this.reconstructJudgePrompt = fs.readFileSync(reconstructJudgePath, 'utf-8');
     }
 
+    // Load quiz recall judge prompt
+    const quizRecallJudgePath = path.join(__dirname, 'quiz-recall-judge.md');
+    if (fs.existsSync(quizRecallJudgePath)) {
+      this.quizRecallJudgePrompt = fs.readFileSync(quizRecallJudgePath, 'utf-8');
+    }
+
+    // Load quiz challenge judge prompts
+    const quizJudgePrompts = [
+      ['quiz-objection-judge.md', 'quizObjectionJudgePrompt'],
+      ['quiz-reconstruct-judge.md', 'quizReconstructJudgePrompt'],
+      ['quiz-distinguish-judge.md', 'quizDistinguishJudgePrompt'],
+      ['quiz-apply-judge.md', 'quizApplyJudgePrompt'],
+    ];
+    for (const [file, prop] of quizJudgePrompts) {
+      const p = path.join(__dirname, file);
+      if (fs.existsSync(p)) {
+        this[prop] = fs.readFileSync(p, 'utf-8');
+      }
+    }
+
+    // Load move suggester prompt
+    const moveSuggesterPath = path.join(__dirname, 'move-suggester.md');
+    if (fs.existsSync(moveSuggesterPath)) {
+      this.moveSuggesterPrompt = fs.readFileSync(moveSuggesterPath, 'utf-8');
+    }
+
     this.loaded = true;
     console.log(`Loaded ${this.prompts.size} philosopher prompts`);
   }
@@ -83,6 +115,52 @@ class PromptRegistry {
    */
   getReconstructJudgePrompt() {
     return this.reconstructJudgePrompt;
+  }
+
+  /**
+   * Get the quiz recall judge prompt.
+   */
+  getQuizRecallJudgePrompt() {
+    return this.quizRecallJudgePrompt;
+  }
+
+  getQuizObjectionJudgePrompt() {
+    return this.quizObjectionJudgePrompt;
+  }
+
+  getQuizReconstructJudgePrompt() {
+    return this.quizReconstructJudgePrompt;
+  }
+
+  getQuizDistinguishJudgePrompt() {
+    return this.quizDistinguishJudgePrompt;
+  }
+
+  getQuizApplyJudgePrompt() {
+    return this.quizApplyJudgePrompt;
+  }
+
+  /**
+   * Get the move suggester prompt.
+   */
+  getMoveSuggesterPrompt() {
+    return this.moveSuggesterPrompt;
+  }
+
+  /**
+   * Get a quiz challenge judge prompt by challenge type.
+   * @param {string} challengeType - One of: objection, reconstruct, distinguish, apply, recall
+   * @returns {string|null}
+   */
+  getQuizJudgePrompt(challengeType) {
+    const map = {
+      objection: this.quizObjectionJudgePrompt,
+      reconstruct: this.quizReconstructJudgePrompt,
+      distinguish: this.quizDistinguishJudgePrompt,
+      apply: this.quizApplyJudgePrompt,
+      recall: this.quizRecallJudgePrompt,
+    };
+    return map[challengeType] || null;
   }
 
   /**

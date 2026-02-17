@@ -130,4 +130,46 @@ export class DataUtils {
     const data = scene.cache.json.get(DATA_ASSET_KEYS.PHILOSOPHERS);
     return data?.philosophers || [];
   }
+
+  /**
+   * Get the full quiz content data (traditions, philosophers, quotes).
+   * @param {Phaser.Scene} scene
+   * @returns {{ traditions: object[], philosophers: object[], quotes: object[] }}
+   */
+  static getQuizContent(scene) {
+    return scene.cache.json.get(DATA_ASSET_KEYS.QUIZ_CONTENT);
+  }
+
+  /**
+   * Get quiz quotes filtered by difficulty range.
+   * @param {Phaser.Scene} scene
+   * @param {number} minDifficulty
+   * @param {number} maxDifficulty
+   * @returns {object[]}
+   */
+  static getQuizQuotesByDifficulty(scene, minDifficulty, maxDifficulty) {
+    const data = scene.cache.json.get(DATA_ASSET_KEYS.QUIZ_CONTENT);
+    if (!data?.quotes) return [];
+    return data.quotes.filter((q) => q.difficulty >= minDifficulty && q.difficulty <= maxDifficulty);
+  }
+
+  /**
+   * Get all unique traditions from quiz content.
+   * @param {Phaser.Scene} scene
+   * @returns {object[]}
+   */
+  static getQuizTraditions(scene) {
+    const data = scene.cache.json.get(DATA_ASSET_KEYS.QUIZ_CONTENT);
+    return data?.traditions || [];
+  }
+
+  /**
+   * Get all quiz philosophers.
+   * @param {Phaser.Scene} scene
+   * @returns {object[]}
+   */
+  static getQuizPhilosophers(scene) {
+    const data = scene.cache.json.get(DATA_ASSET_KEYS.QUIZ_CONTENT);
+    return data?.philosophers || [];
+  }
 }

@@ -137,25 +137,18 @@ function queryPhilosopher(systemPrompt, conversationHistory, playerMessage, onDa
  * Query the battle judge for scoring.
  * Returns structured JSON with scores.
  */
-async function queryJudge(judgePrompt, philosopherArg, playerArg, moveType, philosopherName) {
-  const prompt = `${judgePrompt}
+async function queryJudge(judgePrompt, philosopherArg, playerArg, moveType, philosopherName, previousCommentary) {
+  let historyBlock = '';
+  if (previousCommentary && previousCommentary.length > 0) {
+    historyBlock = `\nYOUR PREVIOUS COMMENTARY (do NOT repeat this language — find new observations):\n${previousCommentary.map((c, i) => `  Round ${i + 1}: "${c}"`).join('\n')}\n`;
+  }
 
+  const prompt = `${judgePrompt}
+${historyBlock}
 PHILOSOPHER: ${philosopherName}
 PHILOSOPHER'S ARGUMENT: ${philosopherArg}
 PLAYER'S MOVE TYPE: ${moveType}
-PLAYER'S ARGUMENT: ${playerArg}
-
-Evaluate the player's argument and return a JSON object with these exact fields:
-{
-  "logical_validity": <0-10>,
-  "engagement": <0-10>,
-  "philosophical_precision": <0-10>,
-  "rhetorical_clarity": <0-10>,
-  "originality": <0-10>,
-  "dialectical_awareness": <0-10>,
-  "commentary": "<brief judge commentary on the argument's strengths and weaknesses>",
-  "philosopher_reaction": "<how the philosopher would react to this argument>"
-}`;
+PLAYER'S ARGUMENT: ${playerArg}`;
 
   const response = await queryClaudeRaw(prompt, { timeout: 30000 });
 
@@ -253,6 +246,68 @@ Evaluate the player's reconstruction and return a JSON object.`;
   }
 }
 
+/**
+ * Suggest 3 argument forms based on the philosopher's last statement.
+ * @param {string} promptTemplate - The move-suggester prompt template (with {{CATALOG}} and {{PHILOSOPHER_STATEMENT}} placeholders)
+ * @param {Array} catalog - The argument forms catalog array
+ * @param {string} philosopherStatement - The philosopher's last response
+ * @returns {Promise<Array>} - Array of 3 {id, name, desc, templates, reason} objects
+ */
+async function querySuggestMoves(promptTemplate, catalog, philosopherStatement) {
+  // Build catalog string
+  const catalogStr = catalog
+    .map(f => `- **${f.id}** (${f.name}): ${f.desc}`)
+    .join('\n');
+
+  const prompt = promptTemplate
+    .replace('{{CATALOG}}', catalogStr)
+    .replace('{{PHILOSOPHER_STATEMENT}}', philosopherStatement);
+
+  const response = await queryClaudeRaw(prompt, { timeout: 15000 });
+
+  // Parse JSON from response
+  let jsonStr = response;
+  const fenceMatch = response.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if (fenceMatch) {
+    jsonStr = fenceMatch[1];
+  }
+
+  const arrMatch = jsonStr.match(/\[[\s\S]*\]/);
+  if (!arrMatch) {
+    throw new Error('Failed to parse move suggestions as JSON array');
+  }
+
+  const suggestions = JSON.parse(arrMatch[0]);
+
+  // Build a lookup map from catalog
+  const catalogMap = new Map(catalog.map(f => [f.id, f]));
+
+  // Validate and enrich each suggestion with full form data
+  const validated = [];
+  for (const s of suggestions) {
+    const form = catalogMap.get(s.id);
+    if (form) {
+      validated.push({
+        id: form.id,
+        name: form.name,
+        desc: form.desc,
+        templates: form.templates,
+        reason: s.reason || '',
+      });
+    }
+  }
+
+  // Ensure exactly 3 — pad with random catalog entries if needed
+  while (validated.length < 3) {
+    const unused = catalog.filter(f => !validated.some(v => v.id === f.id));
+    if (unused.length === 0) break;
+    const pick = unused[Math.floor(Math.random() * unused.length)];
+    validated.push({ ...pick, reason: '' });
+  }
+
+  return validated.slice(0, 3);
+}
+
 function getStatus() {
   return {
     activeProcesses,
@@ -267,6 +322,7 @@ module.exports = {
   queryJudge,
   queryAgreeJudge,
   queryReconstructJudge,
+  querySuggestMoves,
   buildPrompt,
   getStatus,
 };

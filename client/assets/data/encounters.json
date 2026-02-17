@@ -1,20 +1,40 @@
 {
   "1": [
-    ["hobbes", 40],
-    ["hume", 30],
-    ["dewey", 20],
-    ["stevenson", 10]
+    ["quiz_heckler", 18],
+    ["quiz_pedant", 18],
+    ["quiz_provocateur", 17],
+    ["quiz_skeptic", 17],
+    ["cultural_relativist", 4],
+    ["unreflective_emotivist", 4],
+    ["naive_utilitarian", 4],
+    ["crude_egoist", 3],
+    ["hobbes", 6],
+    ["hume", 5],
+    ["dewey", 2],
+    ["stevenson", 2]
   ],
   "2": [
-    ["moore", 35],
-    ["aristotle", 30],
-    ["anscombe", 25],
-    ["mcdowell", 10]
+    ["quiz_inquisitor", 15],
+    ["quiz_sophist", 15],
+    ["quiz_dogmatist", 14],
+    ["quiz_examiner", 13],
+    ["quiz_heckler", 13],
+    ["might_makes_right", 4],
+    ["simple_determinist", 4],
+    ["dogmatic_divine_commander", 4],
+    ["crude_moral_realist", 3],
+    ["moore", 5],
+    ["aristotle", 4],
+    ["anscombe", 3],
+    ["mcdowell", 3]
   ],
   "3": [
-    ["nietzsche", 25],
-    ["wolf", 30],
-    ["anscombe", 25],
-    ["wiggins", 20]
+    ["quiz_examiner", 24],
+    ["quiz_inquisitor", 23],
+    ["quiz_sophist", 23],
+    ["nietzsche", 8],
+    ["wolf", 8],
+    ["anscombe", 7],
+    ["wiggins", 7]
   ]
 }

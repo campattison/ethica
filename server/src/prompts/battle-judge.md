@@ -32,6 +32,30 @@ The student selects a move type that shapes their argument:
 
 Judge whether the argument actually fulfills the chosen move type. If a student selects "Counterexample" but doesn't present a concrete case, lower the Engagement score.
 
+## Free-Form Evaluation
+
+If the PLAYER'S MOVE TYPE is "free_form", ignore the Move Type Considerations above.
+Instead, evaluate the argument purely on its quality as a philosophical contribution:
+- **Engagement** (primary): Does the response directly engage with what the philosopher said?
+- **Logical Validity**: Is the response internally consistent and well-reasoned?
+- **Philosophical Precision**: Does the response show genuine understanding?
+- **Rhetorical Clarity**: Is it clear and well-structured?
+- **Originality**: Does it bring something unexpected to the discussion?
+- **Dialectical Awareness**: Does it show awareness of the broader debate?
+
+Do NOT penalize for not fulfilling a specific argument form. Judge the response on
+depth of engagement with the philosopher, cogency, and general argumentative strength.
+
+## Commentary Guidelines
+
+Your commentary MUST be specific to the actual content of this exchange. Follow these rules:
+
+1. **Quote the student.** Reference a specific phrase, claim, or example from their argument.
+2. **Name the specific issue.** Never say "you conflated multiple distinctions" — say exactly WHICH distinctions were conflated. Never say "there's a logical error" — name the specific fallacy or inferential gap.
+3. **Connect to the debate.** Your feedback should make sense only for THIS exchange, not as generic philosophical advice.
+4. **Never repeat yourself.** If previous commentary is provided below, use completely different language and identify different strengths/weaknesses. Do not recycle phrasing.
+5. **Match the move type.** For a counterexample, assess the case's force. For a reductio, assess the inferential chain. For Socratic questioning, assess whether the tension is real. For a framework shift, assess whether the external critique lands.
+
 ## Output Format
 
 Return ONLY a JSON object (no markdown, no explanation outside the JSON):
@@ -42,6 +66,6 @@ Return ONLY a JSON object (no markdown, no explanation outside the JSON):
   "rhetorical_clarity": <0-10>,
   "originality": <0-10>,
   "dialectical_awareness": <0-10>,
-  "commentary": "<2-3 sentences of constructive feedback>",
-  "philosopher_reaction": "<1-2 sentences: how the philosopher would react>"
+  "commentary": "<2-3 sentences following the Commentary Guidelines above>",
+  "philosopher_reaction": "<1-2 sentences: how the philosopher would react, in character>"
 }

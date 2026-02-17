@@ -14,6 +14,8 @@ import { CutsceneScene } from './scenes/cutscene-scene.js';
 import { DialogScene } from './scenes/dialog-scene.js';
 import { ToolkitScene } from './scenes/toolkit-scene.js';
 import { ArenaScene } from './scenes/arena-scene.js';
+import { QuizBattleScene } from './scenes/quiz-battle-scene.js';
+import { PauseMenuScene } from './scenes/pause-menu-scene.js';
 
 // Configure API endpoint for backend
 window.ETHICA_API_BASE = window.location.hostname === 'localhost'
@@ -52,6 +54,8 @@ game.scene.add(SCENE_KEYS.CUTSCENE_SCENE, CutsceneScene);
 game.scene.add(SCENE_KEYS.DIALOG_SCENE, DialogScene);
 game.scene.add(SCENE_KEYS.TOOLKIT_SCENE, ToolkitScene);
 game.scene.add(SCENE_KEYS.ARENA_SCENE, ArenaScene);
+game.scene.add(SCENE_KEYS.QUIZ_BATTLE_SCENE, QuizBattleScene);
+game.scene.add(SCENE_KEYS.PAUSE_MENU_SCENE, PauseMenuScene);
 game.scene.start(SCENE_KEYS.PRELOAD_SCENE);
 
 // Expose for debugging/testing

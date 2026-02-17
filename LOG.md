@@ -144,3 +144,38 @@
 **Decisions**: None.
 **State**: Repo ready for first commit. Deployment decision still pending (static preview vs VPS for full debates).
 **Session**: continuation | Claude: `46f41b6b-7126-4d40-b4f7-205e4ecf700d`
+
+## 2026-02-11 | TerMinty-19d1
+
+**Work**: Implemented Quiz Goons system — 4 new files (QuizBattleScene, quiz route, recall judge prompt, quiz-content.json) and 12 modified files. Added 8 quiz goon entries to philosophers.json, reweighted encounters to 70% quiz / 15% partisan / 15% debate. QuizBattleScene supports 4 quiz modes (voice, argument, tradition, recall) with client-side MC evaluation and server-side LLM recall judging. Shortened partisan goon debates from 5 to 3 exchanges.
+**Decisions**: Used Elenchus content.json directly as quiz bank (123 quotes, 38 philosophers, 7 traditions). Recall mode is the only mode hitting the server — MC modes are instant client-side. Chose to keep quiz goons out of battle-engine entirely (separate QuizBattleScene with its own damage table).
+**State**: Implementation complete and server-tested. Needs in-browser E2E playtesting of all 4 quiz modes + encounter routing. No blockers.
+**Session**: `20260211-131849-19d1` | Claude: `f7fa8f1b-ecf2-44a3-a479-6fa38516ad73`
+
+## 2026-02-11 | TerMinty-5538
+
+**Work**: Rewrote quiz-battle-scene.js to use shared BattleMenu component instead of custom ad-hoc UI, fixing 3 playtest bugs (invisible MC choices, vague reconstruct prompts, keyboard capture in textarea) as side effects.
+**Decisions**: Accepted loss of green/red MC highlight and dark blue info pane aesthetic in favor of shared UI consistency. Added shutdown() for HTML cleanup.
+**State**: Rewrite complete. Ready for playtest verification per the 10-point checklist in the plan.
+**Session**: `20260211-191417-5538` | Claude: `a2021e3e-8c5b-45a4-99dd-a2b74194ca47`
+
+## 2026-02-13 | TerMinty-48c3 (continued from TerMinty-6f69)
+
+**Work**: Completed full FE-list verification of all 38 named philosophers in Ethica. Rewrote 7 critically misaligned entries (Dworkin, Langton, O'Neill, Rawls, Nozick, McDowell, Williams) and applied moderate fixes to Ross and Moody-Adams. All entries now grounded in their correct Field Exam source texts.
+**Decisions**: Used 9 parallel Opus subagents for rewrites. Changed Langton's tradition to applied_ethics. Kept minor cosmetic issues (Davidson, Velleman, Nietzsche, Dewey) as optional follow-ups.
+**State**: All 38 philosopher entries verified and corrected. 9 gym leaders have curated opening statements. Minor optional fixes remain. No automated test suite.
+**Session**: `20260213-215959-48c3` (continuation of `20260213-104605-6f69`)
+
+## 2026-02-15 | TerMinty-76d4
+
+**Work**: Implemented global ESC pause menu (new scene, BaseScene hook), fixed debate text truncation (stream buffer race condition + animateText off-by-one), and improved judge feedback quality (stateful commentary with anti-repetition, specificity requirements, philosopher_reaction display).
+**Decisions**: Pause menu as separate Phaser scene (not in-scene container) for reuse; opt-out pattern (`_pauseEnabled = false`) rather than opt-in; buffer-drain polling pattern matching existing PHILOSOPHER_OPENS implementation.
+**State**: All changes uncommitted. Dev server starts cleanly. Needs in-game testing: ESC from world/battle/quiz scenes, debate text rendering, judge feedback variety across exchanges.
+**Session**: `20260215-084902-76d4` | Claude: `1618067a-6d96-46a8-aa92-73d3bc9f401a`
+
+## 2026-02-16 | TerMinty-6561
+
+**Work**: Implemented debate UX overhaul — judge output overlay (scrollable HTML replacing info pane), dynamic attack menu (16 argument forms catalog + LLM suggestion + free-form option), free-form judge evaluation, and professor NPC capture ball grant with dialogue.
+**Decisions**: Judge overlay reuses existing dark-blue theme; Free Form always at index 0; move suggestions are non-fatal (fallback to static menu); toolkit items still use original MOVE_TYPES.
+**State**: All 3 planned changes + capture ball grant implemented. Needs playtesting. Minor follow-up: debate potion heal amount mismatch (20 vs 30), no shop system yet.
+**Session**: `20260216-112259-6561` | Claude: `4402b2a8-abfa-4349-85e9-13fca9e87968`

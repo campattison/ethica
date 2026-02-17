@@ -22,7 +22,7 @@ export function animateText(scene, target, text, config) {
     callback: () => {
       target.text += text[i];
       ++i;
-      if (i === length - 1 && config?.callback) {
+      if (i === length && config?.callback) {
         config.callback();
       }
     },

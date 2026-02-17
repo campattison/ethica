@@ -135,6 +135,7 @@ export class PreloadScene extends BaseScene {
     this.load.json(DATA_ASSET_KEYS.EVENTS, 'assets/data/events.json');
     this.load.json(DATA_ASSET_KEYS.SIGNS, 'assets/data/signs.json');
     this.load.json(DATA_ASSET_KEYS.PHILOSOPHERS, 'assets/data/philosophers.json');
+    this.load.json(DATA_ASSET_KEYS.QUIZ_CONTENT, 'assets/data/quiz-content.json');
 
     // load custom fonts
     this.load.addFile(new WebFontFileLoader(this.load, [KENNEY_FUTURE_NARROW_FONT_NAME]));

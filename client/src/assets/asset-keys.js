@@ -60,6 +60,7 @@ export const DATA_ASSET_KEYS = Object.freeze({
   EVENTS: 'EVENTS',
   SIGNS: 'SIGNS',
   PHILOSOPHERS: 'PHILOSOPHERS',
+  QUIZ_CONTENT: 'QUIZ_CONTENT',
 });
 
 export const ATTACK_ASSET_KEYS = Object.freeze({

@@ -8,6 +8,22 @@
 - [ ] Implement wandering philosopher spawn logic on routes
 - [ ] Add zone-specific mechanics (hidden paths in Garden, control inversion in Factory)
 
+## Phase 5.5: UX & Quality Fixes
+- [x] Global ESC pause menu (save/resume/exit from any scene)
+- [x] Fix debate text truncation (stream buffer race condition in PHILOSOPHER_RESPONDS)
+- [x] Fix animateText off-by-one (callback fired before last character)
+- [x] Improve judge feedback quality (stateful commentary, anti-repetition, specificity requirements)
+- [x] Display philosopher_reaction in judge results
+- [x] Judge output overlay (scrollable HTML overlay replacing 2-line info pane)
+- [x] Dynamic attack menu (16-form catalog, LLM-suggested, Free Form option)
+- [x] Free-form judge evaluation (no move-type penalty)
+- [x] Professor NPC gives capture balls + explains capture mechanic
+- [ ] Fix debate potion heal amount mismatch (uses 20 instead of 30 — effect is string not object)
+- [ ] E2E test: ESC pause from world, battle, quiz scenes
+- [ ] E2E test: judge feedback variety across multi-exchange debates
+- [ ] E2E test: judge overlay display, dynamic menu cycling, free-form evaluation
+- [ ] E2E test: philosopher capture + deploy as ally
+
 ## Phase 6: Progression & Polish (Remaining)
 - [x] XP/leveling system for player (cubic growth, auto level-up)
 - [x] Philosophical Toolkit scene (Pokedex — concepts collected per philosopher)
@@ -24,7 +40,11 @@
 - [x] BAG overlay with NineSlice panels (Toolkit/Beliefs/Key Items tabs)
 - [x] Verbosity penalty (long philosopher speeches cost conviction HP)
 - [x] npcFrame field for philosopher battle sprites
+- [x] Quiz Goons — 4-mode trivia encounters (voice/argument/tradition/recall), 70% of random encounters
+- [x] Partisan goon debates shortened to 3 exchanges (was 5)
 - [ ] Background music and sound effects
+- [x] Rewrite quiz-battle-scene.js to use shared BattleMenu component (was custom ad-hoc UI)
+- [ ] E2E playtest all 4 quiz modes in browser (post-BattleMenu rewrite)
 
 ## Phase 7: Testing & Launch
 - [ ] Full playthrough: Cave → Garden → Fields → Wasteland → Factory → Tracks → Storm → Archives
@@ -48,10 +68,12 @@
   - Building 3: Agora healer + Debate Arena NPC
 - Maps with NPC layers: 5/5 (main_1, building_1, building_2, building_3, forest_1)
 - Signs updated: 9/9
-- Wild encounter areas: 3 (11 unique philosophers across areas)
+- Wild encounter areas: 3 (reweighted: 70% quiz goons, 15% partisan goons, 15% philosopher debates)
+- Quiz goons: 8 (2 per mode × 2 difficulty tiers) using 123-quote Elenchus bank
 - Save system: localStorage + server/saves/ethica_save.json
-- Battle system: Pokemon-style UI with sprites, agree move, toolkit items, verbosity penalty, 5-turn battles
+- Battle system: Pokemon-style UI with sprites, agree move, toolkit items, verbosity penalty, 5-turn battles (3 for goons)
 - Toolkit concepts: 114 total (3 signature moves × 38 philosophers)
-- Argument templates: 12 (3 per move type)
+- Argument forms catalog: 16 (dynamic suggestion per round)
+- Argument templates: 12 static (3 per original move type) + dynamic per form
 - Key items: 4 (unlocked at 2/4/6/8 gym leaders)
 - Storage key: ETHICA_DATA (localStorage)

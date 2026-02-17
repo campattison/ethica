@@ -65,6 +65,7 @@ export class TitleScene extends BaseScene {
    */
   create() {
     super.create();
+    this._pauseEnabled = false;
 
     this.#selectedMenuOption = MAIN_MENU_OPTIONS.NEW_GAME;
     this.#isContinueButtonEnabled = dataManager.store.get(DATA_MANAGER_STORE_KEYS.GAME_STARTED) || false;

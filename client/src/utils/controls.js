@@ -12,6 +12,8 @@ export class Controls {
   #enterKey;
   /** @type {Phaser.Input.Keyboard.Key | undefined} */
   #fKey;
+  /** @type {Phaser.Input.Keyboard.Key | undefined} */
+  #escKey;
 
   /**
    * @param {Phaser.Scene} scene the Phaser 3 Scene the cursor keys will be created in
@@ -21,6 +23,7 @@ export class Controls {
     this.#cursorKeys = this.#scene.input.keyboard?.createCursorKeys();
     this.#enterKey = this.#scene.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.ENTER);
     this.#fKey = this.#scene.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.F);
+    this.#escKey = this.#scene.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
     this.#lockPlayerInput = false;
   }
 
@@ -56,6 +59,14 @@ export class Controls {
       return false;
     }
     return Phaser.Input.Keyboard.JustDown(this.#cursorKeys.shift);
+  }
+
+  /** @returns {boolean} */
+  wasEscKeyPressed() {
+    if (this.#escKey === undefined) {
+      return false;
+    }
+    return Phaser.Input.Keyboard.JustDown(this.#escKey);
   }
 
   /** @returns {boolean} */

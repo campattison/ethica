@@ -88,6 +88,13 @@ const MOVE_TYPES = [
   },
 ];
 
+const FREE_FORM_MOVE = {
+  id: 'free_form',
+  name: 'Free Form',
+  desc: 'Write any response you want',
+  templates: ['[Write your own argument or response here]'],
+};
+
 // ---------------------------------------------------------------------------
 // Utility functions
 // ---------------------------------------------------------------------------
@@ -263,6 +270,16 @@ export class DebateScene extends BaseScene {
   #prevPlayerHp;
   /** @type {object|null} */
   #pendingSwitchPhilosopher;
+  /** @type {object|null} */
+  #activeOpening;
+  /** @type {HTMLDivElement|null} */
+  #judgeOverlay;
+  /** @type {Function|null} */
+  #judgeOverlayKeyHandler;
+  /** @type {object[]|null} */
+  #pendingMoveSuggestions;
+  /** @type {object[]} */
+  #currentMoveOptions;
 
   constructor() {
     super({ key: SCENE_KEYS.DEBATE_SCENE });
@@ -282,7 +299,7 @@ export class DebateScene extends BaseScene {
     this.#selectedMoveType = '';
     this.#playerArgument = '';
     this.#exchanges = 0;
-    this.#maxExchanges = 5;
+    this.#maxExchanges = data.philosopher?.role === 'goon' ? 3 : 5;
     this.#textInput = null;
     this.#submitButton = null;
     this.#templateContainer = null;
@@ -301,8 +318,13 @@ export class DebateScene extends BaseScene {
     this.#callbackHandled = false;
     this.#activeAllyPhilosopher = null;
     this.#pendingSwitchPhilosopher = null;
+    this.#activeOpening = null;
     this.#battleReward = null;
     this.#pendingJudgeData = null;
+    this.#judgeOverlay = null;
+    this.#judgeOverlayKeyHandler = null;
+    this.#pendingMoveSuggestions = null;
+    this.#currentMoveOptions = MOVE_TYPES;
     this.#prevPhilHp = this.#maxPhilosopherHp;
     this.#prevPlayerHp = this.#maxPlayerHp;
     this.#nineSlice = new NineSlice({
@@ -314,6 +336,7 @@ export class DebateScene extends BaseScene {
 
   create() {
     super.create();
+    this._pauseEnabled = false;
 
     // --- Keyboard ---
     this.#escKey = this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
@@ -410,7 +433,9 @@ export class DebateScene extends BaseScene {
 
     // --- Battle menu (bottom panel) ---
     this.#battleMenu = new BattleMenu(this, this.#activePlayerMonster, false, false, {
-      labels: { fight: 'ARGUE', switch: 'RECONSTRUCT', item: 'BAG', flee: 'FLEE' },
+      labels: { fight: 'ARGUE', switch: 'RECONSTRUCT', item: 'AGREE', flee: 'FLEE' },
+      attackTextStyle: { fontSize: '20px' },
+      attackColumnX: 480,
       onSwitchSelected: () => {
         this.#callbackHandled = true;
         this.#battleMenu.hideMainBattleMenu();
@@ -419,7 +444,7 @@ export class DebateScene extends BaseScene {
       onItemSelected: () => {
         this.#callbackHandled = true;
         this.#battleMenu.hideMainBattleMenu();
-        this.#showBagOverlay();
+        this.#stateMachine.setState(DEBATE_STATES.AGREE);
       },
       infoLine1: 'Choose your',
       infoLine2: 'move.',
@@ -449,6 +474,11 @@ export class DebateScene extends BaseScene {
         this.#hidePauseMenu();
         return;
       }
+      if (this.#judgeOverlay) {
+        this.#hideJudgeOverlay();
+        this.#stateMachine.setState(DEBATE_STATES.POST_EXCHANGE_CHECK);
+        return;
+      }
       if (this.#bagOverlay) {
         this.#closeBagOverlay();
         return;
@@ -470,7 +500,7 @@ export class DebateScene extends BaseScene {
       if (dir === DIRECTION.UP && this.#pauseMenuSelection > 0) {
         this.#pauseMenuSelection--;
         this.#updatePauseMenuSelection();
-      } else if (dir === DIRECTION.DOWN && this.#pauseMenuSelection < 2) {
+      } else if (dir === DIRECTION.DOWN && this.#pauseMenuSelection < 3) {
         this.#pauseMenuSelection++;
         this.#updatePauseMenuSelection();
       }
@@ -509,7 +539,7 @@ export class DebateScene extends BaseScene {
 
         if (this.#battleMenu.selectedAttack !== undefined) {
           this.#selectedMoveIndex = this.#battleMenu.selectedAttack;
-          this.#selectedMoveType = MOVE_TYPES[this.#selectedMoveIndex].id;
+          this.#selectedMoveType = this.#currentMoveOptions[this.#selectedMoveIndex].id;
           this.#battleMenu.hideMonsterAttackSubMenu();
           if (this.#activeAllyPhilosopher) {
             this.#stateMachine.setState(DEBATE_STATES.PHILOSOPHER_ALLY_ARGUES);
@@ -633,6 +663,37 @@ export class DebateScene extends BaseScene {
         this._controls.lockInput = true;
         const phil = this.#sceneData.philosopher;
 
+        // Check for curated opening statements
+        if (phil.opening_statements && phil.opening_statements.length > 0) {
+          const opening = phil.opening_statements[
+            Math.floor(Math.random() * phil.opening_statements.length)
+          ];
+          this.#activeOpening = opening;
+
+          // Local typewriter — no LLM call
+          this.#beginStreamText();
+          this.#appendStreamText(`${phil.name}: ${opening.text}`);
+          this.#endStream();
+
+          // Wait for typewriter buffer to drain, then advance
+          const waitForBuffer = this.time.addEvent({
+            delay: 100,
+            callback: () => {
+              if (this.#streamBuffer.length === 0) {
+                waitForBuffer.destroy();
+                this.time.delayedCall(1000, () => {
+                  this.#stateMachine.setState(DEBATE_STATES.PLAYER_INPUT);
+                });
+              }
+            },
+            loop: true,
+          });
+          return;
+        }
+
+        // No curated opening — fall back to LLM generation
+        this.#activeOpening = null;
+
         this.#statusText
           .setText(phil.thinking_text || `${phil.name} gathers their thoughts...`)
           .setAlpha(1);
@@ -715,6 +776,16 @@ export class DebateScene extends BaseScene {
       name: DEBATE_STATES.PLAYER_INPUT,
       onEnter: () => {
         this._controls.lockInput = false;
+
+        // Build dynamic 4-option list: Free Form + 3 suggestions, or fallback to static + Free Form
+        if (this.#pendingMoveSuggestions && this.#pendingMoveSuggestions.length >= 3) {
+          this.#currentMoveOptions = [FREE_FORM_MOVE, ...this.#pendingMoveSuggestions.slice(0, 3)];
+        } else {
+          this.#currentMoveOptions = [...MOVE_TYPES.slice(0, 3), FREE_FORM_MOVE];
+        }
+        this.#pendingMoveSuggestions = null;
+        this.#battleMenu.setAttackNames(this.#currentMoveOptions.map((m) => m.name));
+
         this.#battleMenu.showMainBattleMenu();
         this.#exchangeCounter.setText(`${this.#exchanges}/${this.#maxExchanges}`);
       },
@@ -728,7 +799,7 @@ export class DebateScene extends BaseScene {
         this.#battleMenu.hideMainBattleMenu();
         this.#battleMenu.hideMonsterAttackSubMenu();
         this.#battleMenu.updateInfoPaneMessageNoInputRequired(
-          `Selected: ${MOVE_TYPES[this.#selectedMoveIndex].name}. Type your argument below.`,
+          `Selected: ${this.#currentMoveOptions[this.#selectedMoveIndex].name}. Type your argument below.`,
         );
         this.#showTextInput();
       },
@@ -746,7 +817,7 @@ export class DebateScene extends BaseScene {
 
         this.#statusText
           .setText(
-            `${allyPhil.name} formulates a ${MOVE_TYPES[this.#selectedMoveIndex].name}...`,
+            `${allyPhil.name} formulates a ${this.#currentMoveOptions[this.#selectedMoveIndex]?.name || this.#selectedMoveType}...`,
           )
           .setAlpha(1);
 
@@ -758,12 +829,16 @@ export class DebateScene extends BaseScene {
             philosopherId: phil.id,
             moveType: this.#selectedMoveType,
             argument: `[PHILOSOPHER_ALLY:${allyPhil.philosopherId}]`,
+            openingStatement: this.#activeOpening ? `${phil.name}: ${this.#activeOpening.text}` : undefined,
           },
           {
+            onMoveSuggestions: (suggestions) => {
+              this.#pendingMoveSuggestions = suggestions;
+            },
             onToolkitArgument: (generatedArg) => {
               this.#playerArgument = generatedArg;
               this.#statusText.setAlpha(0);
-              const moveName = MOVE_TYPES[this.#selectedMoveIndex].name.toUpperCase();
+              const moveName = this.#currentMoveOptions[this.#selectedMoveIndex]?.name?.toUpperCase() || this.#selectedMoveType.toUpperCase();
               this.#dialogueText.y = this.#dialogueAreaTop;
               this.#dialogueText.setText(
                 `[${allyPhil.name}: ${moveName}]\n\n${generatedArg}`,
@@ -900,18 +975,16 @@ export class DebateScene extends BaseScene {
             philosopherId: phil.id,
             moveType: this.#selectedMoveType,
             argument: this.#playerArgument,
+            openingStatement: this.#activeOpening ? `${phil.name}: ${this.#activeOpening.text}` : undefined,
           },
           {
+            onMoveSuggestions: (suggestions) => {
+              this.#pendingMoveSuggestions = suggestions;
+            },
             onToolkitArgument: (generatedArg) => {
               this.#statusText.setAlpha(0);
-              const moveNames = {
-                counterexample: 'COUNTEREXAMPLE',
-                reductio: 'REDUCTIO AD ABSURDUM',
-                socratic_questioning: 'SOCRATIC QUESTION',
-                framework_shift: 'FRAMEWORK SHIFT',
-              };
               const moveName =
-                moveNames[this.#selectedMoveType] || this.#selectedMoveType;
+                this.#selectedMoveType.toUpperCase().replace(/_/g, ' ');
               this.#dialogueText.y = this.#dialogueAreaTop;
               this.#dialogueText.setText(
                 `[TOOLKIT: ${moveName}]\n\n${generatedArg}`,
@@ -984,7 +1057,20 @@ export class DebateScene extends BaseScene {
               this.#philosopherHp = data.battle.philosopherHp;
               this.#exchanges = data.battle.exchanges;
               this.#pendingJudgeData = data;
-              this.#stateMachine.setState(DEBATE_STATES.DAMAGE_ANIM);
+
+              // Wait for stream buffer to drain before transitioning
+              const waitForBuffer = this.time.addEvent({
+                delay: 100,
+                callback: () => {
+                  if (this.#streamBuffer.length === 0) {
+                    waitForBuffer.destroy();
+                    this.time.delayedCall(500, () => {
+                      this.#stateMachine.setState(DEBATE_STATES.DAMAGE_ANIM);
+                    });
+                  }
+                },
+                loop: true,
+              });
             },
             onBattleEnd: (reward) => {
               this.#battleReward = reward;
@@ -1025,6 +1111,13 @@ export class DebateScene extends BaseScene {
     this.#stateMachine.addState({
       name: DEBATE_STATES.DAMAGE_ANIM,
       onEnter: () => {
+        // Kill any lingering stream timer so buffered text doesn't overwrite judge display
+        this.#streamBuffer = '';
+        if (this.#streamTimer && !this.#streamTimer.destroyed) {
+          this.#streamTimer.destroy();
+          this.#streamTimer = null;
+        }
+
         this.#exchangeCounter.setText(`${this.#exchanges}/${this.#maxExchanges}`);
 
         const philDamage = this.#prevPhilHp - this.#philosopherHp;
@@ -1060,49 +1153,14 @@ export class DebateScene extends BaseScene {
           }
         }
 
-        const infoMessages = [];
-
-        // One-shot display
-        if (isOneShot) {
-          infoMessages.push('PERFECT RECONSTRUCTION! You saw right through their argument!');
-        } else if (isReconstruct && judgeData?.damage?.weightedScore >= 5) {
-          infoMessages.push('STRONG RECONSTRUCTION!');
-        }
-
-        if (judgeData && judgeData.judgeScores) {
-          const scores = judgeData.judgeScores;
-          const dmg = judgeData.damage;
-          const keyItemBonus = isReconstruct ? 0 : dataManager.getKeyItemBonus(this.#selectedMoveType);
-
-          // Show commentary in the scrollable dialogue area
-          if (scores.commentary) {
-            this.#dialogueText.y = this.#dialogueAreaTop;
-            this.#dialogueText.setText(`JUDGE: ${scores.commentary}`);
-            this.#autoScrollDialogue();
-          }
-
-          // Build compact score + damage line for info pane
-          if (!isOneShot) {
-            let scoreLine = `Score: ${(dmg.weightedScore + keyItemBonus).toFixed(1)}/10`;
-            if (keyItemBonus > 0) scoreLine += ` (+${keyItemBonus.toFixed(1)} item)`;
-            scoreLine += ` | You: ${dmg.playerDamage} dmg | Them: ${dmg.philosopherDamage} dmg`;
-            if (dmg.typeEffective) scoreLine += ' | EFFECTIVE!';
-            if (dmg.verbosityDamage > 0) scoreLine += ' | VERBOSE!';
-            if (judgeData.combo) scoreLine += ` | ${judgeData.combo.name}!`;
-            infoMessages.push(scoreLine);
-          }
-        }
-        infoMessages.push('[SPACE]');
-
-        // After animations settle, show judge results
+        // After animations settle, show judge overlay
         this.time.delayedCall(800, () => {
-          this.#battleMenu.updateInfoPaneMessagesAndWaitForInput(
-            infoMessages,
-            () => {
-              this.#stateMachine.setState(DEBATE_STATES.POST_EXCHANGE_CHECK);
-            },
-          );
-          this._controls.lockInput = false;
+          if (judgeData) {
+            this.#showJudgeOverlay(judgeData, isReconstruct, isOneShot);
+          } else {
+            // No judge data — fall back directly to next state
+            this.#stateMachine.setState(DEBATE_STATES.POST_EXCHANGE_CHECK);
+          }
         });
       },
     });
@@ -1481,6 +1539,7 @@ export class DebateScene extends BaseScene {
       name: DEBATE_STATES.FINISHED,
       onEnter: () => {
         this.#hideTextInput();
+        this.#hideJudgeOverlay();
 
         // Clean up stream timer
         if (this.#streamTimer && !this.#streamTimer.destroyed) {
@@ -1581,8 +1640,8 @@ export class DebateScene extends BaseScene {
     // --- Textarea ---
     this.#textInput = document.createElement('textarea');
     this.#textInput.id = 'ethica-debate-input';
-    this.#textInput.placeholder = `Type your ${MOVE_TYPES[this.#selectedMoveIndex].name} argument... (500 chars max)`;
-    this.#textInput.maxLength = 500;
+    this.#textInput.placeholder = `Type your ${this.#currentMoveOptions[this.#selectedMoveIndex].name} argument... (2000 chars max)`;
+    this.#textInput.maxLength = 2000;
     this.#textInput.style.cssText = `
       position: fixed;
       left: ${rect.left + 20}px;
@@ -1630,7 +1689,7 @@ export class DebateScene extends BaseScene {
     });
 
     // --- Template buttons ---
-    const move = MOVE_TYPES[this.#selectedMoveIndex];
+    const move = this.#currentMoveOptions[this.#selectedMoveIndex];
     this.#templateContainer = document.createElement('div');
     this.#templateContainer.style.cssText = `
       position: fixed;
@@ -1642,9 +1701,15 @@ export class DebateScene extends BaseScene {
       z-index: 1001;
     `;
 
-    move.templates.forEach((template, i) => {
+    // Build template list: if curated opening has a hint for this move, prepend it
+    const moveHint = this.#activeOpening?.move_hints?.[this.#selectedMoveType];
+    const templateList = moveHint
+      ? [moveHint, ...move.templates.slice(0, 2)]
+      : [...move.templates];
+
+    templateList.forEach((template, i) => {
       const btn = document.createElement('button');
-      btn.textContent = `Template ${i + 1}`;
+      btn.textContent = moveHint && i === 0 ? 'Hint' : `Template ${moveHint ? i : i + 1}`;
       btn.title = template.substring(0, 80) + '...';
       btn.style.cssText = `
         flex: 1;
@@ -1657,9 +1722,17 @@ export class DebateScene extends BaseScene {
         font-size: 11px;
         cursor: pointer;
       `;
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
         this.#textInput.value = template;
-        this.#textInput.focus();
+        setTimeout(() => {
+          this.#textInput.focus();
+          this.#textInput.setSelectionRange(
+            this.#textInput.value.length,
+            this.#textInput.value.length,
+          );
+        }, 10);
       });
       this.#templateContainer.appendChild(btn);
     });
@@ -1700,8 +1773,8 @@ export class DebateScene extends BaseScene {
     // --- Textarea ---
     this.#textInput = document.createElement('textarea');
     this.#textInput.id = 'ethica-reconstruct-input';
-    this.#textInput.placeholder = 'Restate this argument in your own words, then identify the flaw... (500 chars max)';
-    this.#textInput.maxLength = 500;
+    this.#textInput.placeholder = 'Restate this argument in your own words, then identify the flaw... (2000 chars max)';
+    this.#textInput.maxLength = 2000;
     this.#textInput.style.cssText = `
       position: fixed;
       left: ${rect.left + 20}px;
@@ -1820,6 +1893,154 @@ export class DebateScene extends BaseScene {
     document.body.appendChild(this.#textInput);
     document.body.appendChild(this.#submitButton);
     this.#textInput.focus();
+  }
+
+  /**
+   * Show an HTML overlay with structured judge feedback (commentary, scores, damage).
+   * Replaces the old info-pane approach so players can read and scroll judge output.
+   * @param {object} judgeData - The data object from onResult (judgeScores, damage, combo, etc.)
+   * @param {boolean} isReconstruct - Whether this was a reconstruct move
+   * @param {boolean} isOneShot - Whether this was a one-shot kill
+   */
+  #showJudgeOverlay(judgeData, isReconstruct = false, isOneShot = false) {
+    const canvas = this.game.canvas;
+    const rect = canvas.getBoundingClientRect();
+    const scores = judgeData.judgeScores || {};
+    const dmg = judgeData.damage || {};
+    const keyItemBonus = isReconstruct ? 0 : dataManager.getKeyItemBonus(this.#selectedMoveType);
+
+    // Build HTML content
+    let html = '';
+
+    // Philosopher reaction
+    if (scores.philosopher_reaction) {
+      html += `<div style="font-style:italic;color:#c792ea;margin-bottom:10px;border-left:3px solid #533483;padding-left:10px;">${scores.philosopher_reaction}</div>`;
+    }
+
+    // Judge commentary
+    if (scores.commentary) {
+      html += `<div style="margin-bottom:12px;"><span style="color:#c792ea;font-weight:bold;">JUDGE:</span> ${scores.commentary}</div>`;
+    }
+
+    // One-shot display
+    if (isOneShot) {
+      html += `<div style="color:#ffcc00;font-weight:bold;font-size:15px;margin-bottom:10px;">PERFECT RECONSTRUCTION! You saw right through their argument!</div>`;
+    } else if (isReconstruct && dmg.weightedScore >= 5) {
+      html += `<div style="color:#ffcc00;font-weight:bold;margin-bottom:10px;">STRONG RECONSTRUCTION!</div>`;
+    }
+
+    // Score section
+    if (!isOneShot) {
+      html += '<div style="margin-top:8px;border-top:1px solid #533483;padding-top:8px;">';
+
+      if (isReconstruct) {
+        // Reconstruct scores
+        html += '<div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px;">';
+        if (scores.accuracy !== undefined) html += `<span>Accuracy: <b>${scores.accuracy}/10</b></span>`;
+        if (scores.charity !== undefined) html += `<span>Charity: <b>${scores.charity}/10</b></span>`;
+        if (scores.critique !== undefined) html += `<span>Critique: <b>${scores.critique}/10</b></span>`;
+        html += '</div>';
+      } else {
+        // Standard 6-dimension scores
+        html += '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;">';
+        const dimNames = {
+          logical_validity: 'Logic',
+          engagement: 'Engage',
+          philosophical_precision: 'Precision',
+          rhetorical_clarity: 'Clarity',
+          originality: 'Original',
+          dialectical_awareness: 'Dialectic',
+        };
+        for (const [dim, label] of Object.entries(dimNames)) {
+          if (scores[dim] !== undefined) {
+            html += `<span>${label}: <b>${scores[dim]}</b></span>`;
+          }
+        }
+        html += '</div>';
+      }
+
+      // Summary line
+      let scoreLine = `<div style="font-size:14px;"><b>Score: ${(dmg.weightedScore + keyItemBonus).toFixed(1)}/10</b>`;
+      if (keyItemBonus > 0) scoreLine += ` <span style="color:#ffcc00;">(+${keyItemBonus.toFixed(1)} item)</span>`;
+      scoreLine += ` &mdash; You deal <span style="color:#ff6b6b;">${dmg.playerDamage} dmg</span>, take <span style="color:#ff6b6b;">${dmg.philosopherDamage} dmg</span>`;
+      if (dmg.typeEffective) scoreLine += ' &mdash; <span style="color:#ffcc00;">SUPER EFFECTIVE!</span>';
+      if (dmg.verbosityDamage > 0) scoreLine += ` &mdash; <span style="color:#c792ea;">Rambles: -${dmg.verbosityDamage} HP</span>`;
+      if (judgeData.combo) scoreLine += ` &mdash; <span style="color:#ffcc00;font-weight:bold;">${judgeData.combo.name}! (+${judgeData.combo.bonus})</span>`;
+      scoreLine += '</div>';
+      html += scoreLine;
+      html += '</div>';
+    }
+
+    // Create overlay div
+    const overlay = document.createElement('div');
+    overlay.id = 'ethica-judge-overlay';
+    overlay.style.cssText = `
+      position: fixed;
+      left: ${rect.left + 20}px;
+      top: ${rect.top + 30}px;
+      width: ${rect.width - 40}px;
+      max-height: ${rect.height - 80}px;
+      background: rgba(15, 52, 96, 0.95);
+      color: #e0e0e0;
+      border: 2px solid #533483;
+      border-radius: 8px;
+      padding: 16px 20px;
+      font-family: '${KENNEY_FUTURE_NARROW_FONT_NAME}', monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      overflow-y: auto;
+      z-index: 1000;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+    `;
+    overlay.innerHTML = html;
+
+    // Continue button
+    const btn = document.createElement('button');
+    btn.textContent = 'CONTINUE';
+    btn.style.cssText = `
+      display: block;
+      margin: 14px auto 0 auto;
+      width: 180px;
+      height: 40px;
+      background: #533483;
+      color: #ffffff;
+      border: 2px solid #c792ea;
+      border-radius: 6px;
+      font-family: '${KENNEY_FUTURE_NARROW_FONT_NAME}', monospace;
+      font-size: 14px;
+      cursor: pointer;
+    `;
+    btn.addEventListener('click', () => {
+      this.#hideJudgeOverlay();
+      this.#stateMachine.setState(DEBATE_STATES.POST_EXCHANGE_CHECK);
+    });
+    overlay.appendChild(btn);
+
+    // Keyboard dismiss (SPACE or Enter)
+    this.#judgeOverlayKeyHandler = (e) => {
+      if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        this.#hideJudgeOverlay();
+        this.#stateMachine.setState(DEBATE_STATES.POST_EXCHANGE_CHECK);
+      }
+    };
+    document.addEventListener('keydown', this.#judgeOverlayKeyHandler);
+
+    document.body.appendChild(overlay);
+    this.#judgeOverlay = overlay;
+  }
+
+  /** Remove the judge overlay from the DOM and clean up listeners. */
+  #hideJudgeOverlay() {
+    if (this.#judgeOverlay) {
+      this.#judgeOverlay.remove();
+      this.#judgeOverlay = null;
+    }
+    if (this.#judgeOverlayKeyHandler) {
+      document.removeEventListener('keydown', this.#judgeOverlayKeyHandler);
+      this.#judgeOverlayKeyHandler = null;
+    }
   }
 
   /** Open the bag overlay with 5 tabs. */
@@ -2457,7 +2678,7 @@ export class DebateScene extends BaseScene {
 
     // Panel
     const panelW = 280;
-    const panelH = 210;
+    const panelH = 255;
     const panel = this.add
       .rectangle(width / 2, height / 2, panelW, panelH, 0x16213e, 0.95)
       .setStrokeStyle(2, 0x533483);
@@ -2465,7 +2686,7 @@ export class DebateScene extends BaseScene {
 
     // Title
     const title = this.add
-      .text(width / 2, height / 2 - 75, 'PAUSED', {
+      .text(width / 2, height / 2 - 95, 'PAUSED', {
         fontSize: '22px',
         fontFamily: KENNEY_FUTURE_NARROW_FONT_NAME,
         color: '#c792ea',
@@ -2474,10 +2695,10 @@ export class DebateScene extends BaseScene {
     this.#pauseMenu.add(title);
 
     // Options
-    const options = ['RESUME', 'SAVE', 'EXIT TO TITLE'];
+    const options = ['RESUME', 'BAG', 'SAVE', 'EXIT TO TITLE'];
     const optionTexts = [];
     options.forEach((label, i) => {
-      const y = height / 2 - 25 + i * 45;
+      const y = height / 2 - 45 + i * 45;
       const bg = this.add
         .rectangle(width / 2, y, 220, 36, 0x0f3460, 0.8)
         .setStrokeStyle(1, 0x533483);
@@ -2536,16 +2757,21 @@ export class DebateScene extends BaseScene {
       case 0: // RESUME
         this.#hidePauseMenu();
         break;
-      case 1: // SAVE
+      case 1: // BAG
+        this.#hidePauseMenu();
+        this.#showBagOverlay();
+        break;
+      case 2: // SAVE
         dataManager.saveData();
         dataManager.saveToServer();
         this.#battleMenu.updateInfoPaneMessageNoInputRequired('Game saved.');
         this.#hidePauseMenu();
         break;
-      case 2: // EXIT TO TITLE
+      case 3: // EXIT TO TITLE
         dataManager.saveData();
         dataManager.saveToServer();
         this.#hideTextInput();
+        this.#hideJudgeOverlay();
         if (this.#streamTimer && !this.#streamTimer.destroyed) {
           this.#streamTimer.destroy();
           this.#streamTimer = null;
@@ -2564,6 +2790,7 @@ export class DebateScene extends BaseScene {
   /** Clean up HTML elements and timers on scene shutdown. */
   shutdown() {
     this.#hideTextInput();
+    this.#hideJudgeOverlay();
     if (this.#streamTimer && !this.#streamTimer.destroyed) {
       this.#streamTimer.destroy();
       this.#streamTimer = null;
