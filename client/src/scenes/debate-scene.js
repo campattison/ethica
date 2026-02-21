@@ -280,6 +280,8 @@ export class DebateScene extends BaseScene {
   #pendingMoveSuggestions;
   /** @type {object[]} */
   #currentMoveOptions;
+  /** @type {string|null} Pre-fill text for TEXT_INPUT when using a toolkit item */
+  #toolkitPrefill;
 
   constructor() {
     super({ key: SCENE_KEYS.DEBATE_SCENE });
@@ -325,6 +327,7 @@ export class DebateScene extends BaseScene {
     this.#judgeOverlayKeyHandler = null;
     this.#pendingMoveSuggestions = null;
     this.#currentMoveOptions = MOVE_TYPES;
+    this.#toolkitPrefill = null;
     this.#prevPhilHp = this.#maxPhilosopherHp;
     this.#prevPlayerHp = this.#maxPlayerHp;
     this.#nineSlice = new NineSlice({
@@ -1080,7 +1083,7 @@ export class DebateScene extends BaseScene {
               this.#endStream();
               // Safety: if onResult never fired, recover to PLAYER_INPUT
               this.time.delayedCall(500, () => {
-                if (this.#stateMachine.currentStateName === DEBATE_STATES.PHILOSOPHER_RESPONDS) {
+                if (this.#stateMachine.currentStateName === DEBATE_STATES.PHILOSOPHER_RESPONDS && !this.#pendingJudgeData) {
                   this.#flushStreamBuffer();
                   this.#battleMenu.updateInfoPaneMessageNoInputRequired(
                     'Something went wrong. Returning to menu.',
@@ -1746,6 +1749,19 @@ export class DebateScene extends BaseScene {
     document.body.appendChild(this.#textInput);
     document.body.appendChild(this.#submitButton);
     document.body.appendChild(this.#templateContainer);
+
+    // If a toolkit item was used, pre-fill the textarea with the canned argument
+    if (this.#toolkitPrefill) {
+      this.#textInput.value = this.#toolkitPrefill;
+      this.#toolkitPrefill = null;
+      setTimeout(() => {
+        this.#textInput.focus();
+        this.#textInput.setSelectionRange(
+          this.#textInput.value.length,
+          this.#textInput.value.length,
+        );
+      }, 10);
+    }
     this.#textInput.focus();
   }
 
@@ -2236,16 +2252,16 @@ export class DebateScene extends BaseScene {
         this.#bagCursor.setVisible(false);
         descText.setText('');
       } else {
-        inventory.forEach((item, i) => {
+        inventory.forEach((invEntry, i) => {
           const y = ITEM_Y + i * ITEM_SPACE;
           // Gray out capture items if philosopher HP > 50%
-          const isCaptureItem = item.category === 'capture';
+          const isCaptureItem = invEntry.item.category === 'CAPTURE';
           const tooHealthy =
             isCaptureItem &&
             this.#philosopherHp > this.#maxPhilosopherHp * 0.5;
           const color = tooHealthy ? '#999999' : '#000000';
 
-          const nameText = this.add.text(ITEM_X, y, item.name, {
+          const nameText = this.add.text(ITEM_X, y, invEntry.item.name, {
             ...ITEM_STYLE,
             color,
           });
@@ -2254,7 +2270,7 @@ export class DebateScene extends BaseScene {
             fontSize: '30px',
             fontFamily: KENNEY_FUTURE_NARROW_FONT_NAME,
           });
-          const qNum = this.add.text(550, y, `${item.quantity}`, {
+          const qNum = this.add.text(550, y, `${invEntry.quantity}`, {
             ...ITEM_STYLE,
             color,
           });
@@ -2275,7 +2291,7 @@ export class DebateScene extends BaseScene {
 
         if (this.#bagScrollIndex < inventory.length) {
           const item = inventory[this.#bagScrollIndex];
-          descText.setText(item.description || item.name);
+          descText.setText(item.item.description || item.item.name);
         } else {
           descText.setText('Close your bag, and go back to debating!');
         }
@@ -2521,8 +2537,8 @@ export class DebateScene extends BaseScene {
         // Items tab
         const inventory = dataManager.getInventory(this);
         if (inventory && this.#bagScrollIndex < inventory.length) {
-          const item = inventory[this.#bagScrollIndex];
-          const isCaptureItem = item.category === 'capture';
+          const invEntry = inventory[this.#bagScrollIndex];
+          const isCaptureItem = invEntry.item.category === 'CAPTURE';
 
           if (isCaptureItem) {
             if (this.#philosopherHp <= this.#maxPhilosopherHp * 0.5) {
@@ -2530,7 +2546,7 @@ export class DebateScene extends BaseScene {
               dataManager.updateInventory(
                 inventory
                   .map((it) =>
-                    it.id === item.id
+                    it.item.id === invEntry.item.id
                       ? { ...it, quantity: it.quantity - 1 }
                       : it,
                   )
@@ -2550,8 +2566,9 @@ export class DebateScene extends BaseScene {
               );
             }
           } else {
-            // Heal item
-            const healAmount = item.effect?.healAmount || 20;
+            // Heal item — parse heal amount from effect string (e.g. "HEAL_30")
+            const healMatch = invEntry.item.effect?.match(/HEAL_(\d+)/);
+            const healAmount = healMatch ? parseInt(healMatch[1], 10) : 20;
             this.#playerHp = Math.min(
               this.#maxPlayerHp,
               this.#playerHp + healAmount,
@@ -2561,7 +2578,7 @@ export class DebateScene extends BaseScene {
             dataManager.updateInventory(
               inventory
                 .map((it) =>
-                  it.id === item.id
+                  it.item.id === invEntry.item.id
                     ? { ...it, quantity: it.quantity - 1 }
                     : it,
                 )
@@ -2570,7 +2587,7 @@ export class DebateScene extends BaseScene {
             this.#activePlayerMonster.updateMonsterHealth(this.#playerHp);
             this.#closeBagOverlay();
             this.#battleMenu.updateInfoPaneMessageNoInputRequired(
-              `Used ${item.name}! Recovered ${healAmount} resolve.`,
+              `Used ${invEntry.item.name}! Recovered ${healAmount} resolve.`,
             );
           }
         }
@@ -2633,7 +2650,8 @@ export class DebateScene extends BaseScene {
   }
 
   /**
-   * Use a toolkit consumable: close bag, send the move with [TOOLKIT] marker.
+   * Use a toolkit consumable: close bag, pre-fill the text input with the
+   * canned argument so the player can review/edit before submitting.
    * @param {string} moveType
    */
   #useToolkitItem(moveType) {
@@ -2643,8 +2661,20 @@ export class DebateScene extends BaseScene {
     this.#closeBagOverlay(false);
     this.#selectedMoveType = moveType;
     this.#selectedMoveIndex = MOVE_TYPES.findIndex((m) => m.id === moveType);
-    this.#playerArgument = '[TOOLKIT]';
-    this.#stateMachine.setState(DEBATE_STATES.PHILOSOPHER_RESPONDS);
+
+    // Pre-fill with curated move_hint if available, else a random template
+    const moveHint = this.#activeOpening?.move_hints?.[moveType];
+    if (moveHint) {
+      this.#toolkitPrefill = moveHint;
+    } else {
+      const move = MOVE_TYPES.find((m) => m.id === moveType);
+      const templates = move?.templates || [];
+      this.#toolkitPrefill = templates.length > 0
+        ? templates[Math.floor(Math.random() * templates.length)]
+        : '';
+    }
+
+    this.#stateMachine.setState(DEBATE_STATES.TEXT_INPUT);
   }
 
   /** Close the bag overlay. Shows the battle menu unless suppressed. */
