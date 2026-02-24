@@ -92,6 +92,14 @@ router.post('/move', async (req, res) => {
 
   // --- RECONSTRUCT MOVE: special branch ---
   if (moveType === 'reconstruct') {
+    // If client sent a curated opening, inject it into session history
+    if (openingStatement) {
+      const existingHistory = sessionManager.getHistory(playerId, `battle:${philosopherId}`);
+      if (existingHistory.length === 0) {
+        sessionManager.addMessage(playerId, `battle:${philosopherId}`, 'assistant', openingStatement);
+      }
+    }
+
     // Get the philosopher's last response from session history
     const history = sessionManager.getHistory(playerId, `battle:${philosopherId}`);
     const lastPhilosopherMsg = [...history].reverse().find(m => m.role === 'assistant');
@@ -142,7 +150,23 @@ router.post('/move', async (req, res) => {
       })
       .catch((err) => {
         console.error('Reconstruct judge error:', err.message);
-        res.write(`data: ${JSON.stringify({ type: 'error', error: err.message })}\n\n`);
+        // Fallback: assign moderate scores so the game continues
+        const fallbackScores = {
+          accuracy: 5, charity: 5, critique: 5,
+          commentary: 'The judge could not fully evaluate this reconstruction.',
+          weighted_score: 5,
+        };
+        res.write(`data: ${JSON.stringify({ type: 'reconstruct_result', judgeScores: fallbackScores })}\n\n`);
+        const result = battleEngine.processReconstructExchange(battleId, fallbackScores, argument, '');
+        res.write(`data: ${JSON.stringify({
+          type: 'result', judgeScores: fallbackScores,
+          damage: result.damage, battle: result.battle, oneShot: result.oneShot,
+        })}\n\n`);
+        if (result.battle.status !== 'active') {
+          const reward = battleEngine.endBattle(battleId);
+          res.write(`data: ${JSON.stringify({ type: 'battle_end', reward })}\n\n`);
+        }
+        res.write(`data: ${JSON.stringify({ type: 'done' })}\n\n`);
         res.end();
       });
 
@@ -261,9 +285,10 @@ router.post('/move', async (req, res) => {
     const moveNames = { counterexample: 'counterexample', reductio: 'reductio ad absurdum', socratic_questioning: 'Socratic question', framework_shift: 'framework shift' };
     const toolkitPrompt = `You are a philosophy student's toolkit. Generate a strong, concise ${moveNames[moveType] || moveType} argument against this philosopher's position. The philosopher just said: "${lastPhilMsg ? lastPhilMsg.content : 'their opening position'}". Write ONLY the argument itself in 2-3 sentences. Be philosophically rigorous.`;
     try {
-      finalArgument = await cliBridge.queryClaudeRaw(toolkitPrompt, { timeout: 15000 });
+      finalArgument = await cliBridge.queryClaudeRaw(toolkitPrompt, { timeout: 60000, model: 'sonnet' });
       res.write(`data: ${JSON.stringify({ type: 'toolkit_argument', argument: finalArgument })}\n\n`);
     } catch (err) {
+      console.error('[Toolkit] Argument generation failed:', err.message);
       finalArgument = `Consider whether your position truly holds under scrutiny. A ${moveType} analysis reveals potential weaknesses in your reasoning.`;
       res.write(`data: ${JSON.stringify({ type: 'toolkit_argument', argument: finalArgument })}\n\n`);
     }
@@ -399,12 +424,12 @@ Keep your response under 300 words.`;
         res.write(`data: ${JSON.stringify({ type: 'done' })}\n\n`);
         res.end();
       } catch (judgeErr) {
-        console.error('Judge error:', judgeErr.message);
+        console.error('[Judge Error]', judgeErr.message, '| CLI:', JSON.stringify(cliBridge.getStatus()));
         // Fallback: assign moderate scores
         const fallbackScores = {
           logical_validity: 5, engagement: 5, philosophical_precision: 5,
           rhetorical_clarity: 5, originality: 5, dialectical_awareness: 5,
-          commentary: 'The judge could not fully evaluate this exchange.',
+          commentary: `[Judge error: ${judgeErr.message.slice(0, 120)}]`,
           philosopher_reaction: 'The philosopher considers your words carefully.',
         };
         const result = battleEngine.processExchange(

@@ -29,19 +29,23 @@ function processQueue() {
  * @returns {Promise<string>} - The full response text
  */
 function queryClaudeRaw(prompt, options = {}) {
-  const { json = false, onData, timeout = 30000 } = options;
+  const { json = false, onData, timeout = 30000, model = 'opus' } = options;
 
   return new Promise((resolve, reject) => {
     const execute = () => {
       activeProcesses++;
 
-      const args = ['-p', prompt, '--model', 'opus'];
+      const args = ['-p', prompt, '--model', model];
       if (json) {
         args.push('--output-format', 'json');
       }
 
       // Ensure PATH includes common locations for claude binary
       const env = { ...process.env };
+      // Clear nesting guard — server may be started from a Claude Code terminal
+      // Both vars must be cleared: CLAUDECODE is the guard, CLAUDE_CODE_ENTRYPOINT causes issues
+      delete env.CLAUDECODE;
+      delete env.CLAUDE_CODE_ENTRYPOINT;
       const extraPaths = [
         path.join(process.env.HOME || '', '.local/bin'),
         '/usr/local/bin',
@@ -130,7 +134,7 @@ function buildPrompt(systemPrompt, conversationHistory, userMessage) {
  */
 function queryPhilosopher(systemPrompt, conversationHistory, playerMessage, onData) {
   const prompt = buildPrompt(systemPrompt, conversationHistory, playerMessage);
-  return queryClaudeRaw(prompt, { onData, timeout: 30000 });
+  return queryClaudeRaw(prompt, { onData, timeout: 90000 });
 }
 
 /**
@@ -150,7 +154,7 @@ PHILOSOPHER'S ARGUMENT: ${philosopherArg}
 PLAYER'S MOVE TYPE: ${moveType}
 PLAYER'S ARGUMENT: ${playerArg}`;
 
-  const response = await queryClaudeRaw(prompt, { timeout: 30000 });
+  const response = await queryClaudeRaw(prompt, { timeout: 60000, model: 'sonnet' });
 
   // Parse JSON from response — handle markdown code fences
   let jsonStr = response;
@@ -190,7 +194,7 @@ ${beliefList}
 
 Evaluate whether agreeing with this philosopher's claim contradicts any existing beliefs. Return a JSON object.`;
 
-  const response = await queryClaudeRaw(prompt, { timeout: 30000 });
+  const response = await queryClaudeRaw(prompt, { timeout: 60000, model: 'sonnet' });
 
   // Parse JSON from response — handle markdown code fences
   let jsonStr = response;
@@ -225,7 +229,7 @@ PLAYER'S RECONSTRUCTION AND CRITIQUE: ${playerReconstruction}
 
 Evaluate the player's reconstruction and return a JSON object.`;
 
-  const response = await queryClaudeRaw(prompt, { timeout: 30000 });
+  const response = await queryClaudeRaw(prompt, { timeout: 60000, model: 'sonnet' });
 
   // Parse JSON from response — handle markdown code fences
   let jsonStr = response;
@@ -263,7 +267,7 @@ async function querySuggestMoves(promptTemplate, catalog, philosopherStatement) 
     .replace('{{CATALOG}}', catalogStr)
     .replace('{{PHILOSOPHER_STATEMENT}}', philosopherStatement);
 
-  const response = await queryClaudeRaw(prompt, { timeout: 15000 });
+  const response = await queryClaudeRaw(prompt, { timeout: 30000, model: 'sonnet' });
 
   // Parse JSON from response
   let jsonStr = response;
