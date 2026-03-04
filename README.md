@@ -2,24 +2,44 @@
 
 A browser-based Pokemon-style RPG where 38 philosophers from a graduate ethics field exam are AI-backed NPCs. Players explore an abstract philosophical landscape, converse with philosophers, and engage in AI-judged philosophical debate battles.
 
-## Architecture
+## Prerequisites
 
-- **Game Client**: Phaser 3 (forked from Monster Tamer)
-- **Backend**: Node.js + Express
-- **AI**: Claude CLI subprocess (`claude -p`) via Max subscription — zero marginal cost
-- **Transport**: SSE (Server-Sent Events) for streaming AI responses
-- **Maps**: Tiled Map Editor → JSON
+Ethica uses the [Claude CLI](https://docs.anthropic.com/en/docs/claude-code) to power all AI interactions — every philosopher NPC and battle judge is a Claude subprocess. You'll need:
+
+1. **Node.js** (v18+)
+2. **Claude CLI** installed and authenticated:
+   ```bash
+   npm install -g @anthropic-ai/claude-code
+   claude  # Follow prompts to authenticate
+   ```
+3. An active **Claude Pro or Max subscription** (the game spawns `claude -p` subprocesses; no API key needed)
 
 ## Quick Start
 
 ```bash
-# Start the backend server
-cd server
+git clone https://github.com/cameronpattison/ethica.git
+cd ethica/server
 npm install
 npm start
-
-# The server serves the client at http://localhost:3000
 ```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser. The server serves the game client directly.
+
+## How It Works
+
+The server spawns Claude CLI subprocesses (`claude -p`) to power philosopher dialogue and battle judging. Each philosopher has a custom system prompt encoding their philosophical positions, style, and historical context. During debates, a separate judge subprocess scores your arguments on six dimensions.
+
+- **No API key required** — authentication is handled by the Claude CLI's local OAuth
+- **Concurrent subprocess pool** — up to 3 simultaneous Claude calls with automatic queuing
+- **Streaming responses** — Server-Sent Events deliver philosopher replies token-by-token
+
+## Architecture
+
+- **Game Client**: Phaser 3 (forked from [Monster Tamer](https://github.com/devshareacademy/monster-tamer))
+- **Backend**: Node.js + Express
+- **AI**: Claude CLI subprocess (`claude -p`) via Max/Pro subscription
+- **Transport**: SSE (Server-Sent Events) for streaming AI responses
+- **Maps**: Tiled Map Editor → JSON
 
 ## Game World
 
@@ -37,7 +57,7 @@ npm start
 
 ## Battle System
 
-AI-judged philosophical debates with 7-10 exchanges per battle. Players select a move type (Counterexample, Reductio, Socratic Questioning, Framework Shift), then type their argument. A judge AI scores on 6 dimensions: logical validity, engagement, philosophical precision, rhetorical clarity, originality, and dialectical awareness.
+AI-judged philosophical debates with 7-10 exchanges per battle. Players select from 16 argument forms (Counterexample, Reductio, Socratic Questioning, Framework Shift, and more), then type their argument. A judge AI scores on 6 dimensions: logical validity, engagement, philosophical precision, rhetorical clarity, originality, and dialectical awareness.
 
 ## 9 Gym Leaders
 
@@ -52,3 +72,16 @@ AI-judged philosophical debates with 7-10 exchanges per battle. Players select a
 | 7 | Foot | Double Effect |
 | 8 | Gardiner | Three-Dimensional Storm |
 | 9 | Korsgaard | Sources of Normativity |
+
+## Attribution
+
+The game client is forked from [Monster Tamer](https://github.com/devshareacademy/monster-tamer) by [DevShareAcademy](https://github.com/devshareacademy) (MIT License).
+
+**Assets:**
+- Pixel art: [Kenney](https://kenney.nl), Pimen, Parabellum Games, AxulArt, The Pixel Nook
+- Music: [xDeviruchi](https://soundcloud.com/xdeviruchi)
+- Sound effects: [leohpaz — RPG Essentials SFX Free](https://leohpaz.itch.io/rpg-essentials-sfx-free)
+
+## License
+
+[MIT](LICENSE)

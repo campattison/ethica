@@ -1,12 +1,18 @@
 # ETHICA: Remaining Work
 
 ## Phase 4: World Building (Remaining)
-- [ ] Design tilesets for 8 philosophical zones in Tiled Map Editor
-- [ ] Create zone maps: Cave, Garden, Fields, Wasteland, Factory, Agora, Tracks, Storm, Archives
+- [x] Build Phase 1 zone maps: Cave (25x30), Garden (25x25), Emotive Fields (30x25)
+- [x] Register Phase 1 assets (9 keys in asset-keys.js, 9 preload calls, encounter areas 4-6)
+- [x] Add NPCs 28-31 (McDowell, Wolf, Dewey, Stevenson) to npcs.json
+- [x] Add scene transitions in main_1.json for cave, garden, emotive_fields
+- [x] **RESOLVED**: Improve map visual quality — agent-designed map system replaces Python autobuilder. Universal assembler + Claude designer agents produce coherent, beautiful maps. All 3 Phase 1 zones redesigned.
+- [ ] Build Phase 2 zone maps: Archives, Agora
+- [ ] Build Phase 3 zone maps: Will Factory, Trolley Tracks, Wasteland, Moral Storm
 - [ ] Create 7 route maps connecting zones
-- [ ] Place remaining ~22 philosophers as NPCs across future zone maps
+- [ ] Place remaining ~18 philosophers as NPCs across future zone maps
 - [ ] Implement wandering philosopher spawn logic on routes
 - [ ] Add zone-specific mechanics (hidden paths in Garden, control inversion in Factory)
+- [ ] Battle backgrounds for each zone (currently only forest-background.png exists)
 
 ## Phase 5.5: UX & Quality Fixes
 - [x] Global ESC pause menu (save/resume/exit from any scene)
@@ -61,14 +67,17 @@
 ## Current Stats
 - Philosophers with prompts: 38/38
 - Philosophers in toolkit: 38/38 (all browsable)
-- Philosophers as NPCs: 15 debatable + 4 non-combat (19 total NPC entries)
+- Philosophers as NPCs: 15 debatable + 4 non-combat + 4 new zone NPCs (23 total NPC entries 1-31)
   - Main map: Plato, Kant, Murdoch, Mackie, Singer, Frankfurt, Korsgaard + Hobbes, Hume, Moore, Ayer, Anscombe, Williams
   - Forest: Nietzsche
   - Building 2: Aristotle (healer)
   - Building 3: Agora healer + Debate Arena NPC
-- Maps with NPC layers: 5/5 (main_1, building_1, building_2, building_3, forest_1)
+  - Cave: Hobbes(14), Plato(3), Kant(4), Nietzsche(11)
+  - Garden: Anscombe(18), Murdoch(5), McDowell(28), Wolf(29)
+  - Emotive Fields: Moore(16), Ayer(17), Stevenson(31), Dewey(30)
+- Maps with NPC layers: 8/8 (main_1, building_1/2/3, forest_1, cave, garden, emotive_fields)
 - Signs updated: 9/9
-- Wild encounter areas: 3 (reweighted: 70% quiz goons, 15% partisan goons, 15% philosopher debates)
+- Wild encounter areas: 6 (areas 1-3 main/forest, 4=cave, 5=garden, 6=emotive_fields)
 - Quiz goons: 8 (2 per mode × 2 difficulty tiers) using 123-quote Elenchus bank
 - Save system: localStorage + server/saves/ethica_save.json
 - Battle system: Pokemon-style UI with sprites, agree move, toolkit items, verbosity penalty, 5-turn battles (3 for goons)

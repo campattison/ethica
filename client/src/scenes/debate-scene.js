@@ -264,6 +264,10 @@ export class DebateScene extends BaseScene {
   #battleReward;
   /** @type {object|null} */
   #pendingJudgeData;
+  /** @type {object|null} */
+  #pendingPlayerJudgeData;
+  /** @type {object|null} */
+  #pendingCounterJudgeData;
   /** @type {number} */
   #prevPhilHp;
   /** @type {number} */
@@ -323,6 +327,8 @@ export class DebateScene extends BaseScene {
     this.#activeOpening = null;
     this.#battleReward = null;
     this.#pendingJudgeData = null;
+    this.#pendingPlayerJudgeData = null;
+    this.#pendingCounterJudgeData = null;
     this.#judgeOverlay = null;
     this.#judgeOverlayKeyHandler = null;
     this.#pendingMoveSuggestions = null;
@@ -436,7 +442,7 @@ export class DebateScene extends BaseScene {
 
     // --- Battle menu (bottom panel) ---
     this.#battleMenu = new BattleMenu(this, this.#activePlayerMonster, false, false, {
-      labels: { fight: 'ARGUE', switch: 'RECONSTRUCT', item: 'AGREE', flee: 'FLEE' },
+      labels: { fight: 'ARGUE', switch: 'RECONSTRUCT', item: 'BAG', flee: 'FLEE' },
       attackTextStyle: { fontSize: '20px' },
       attackColumnX: 480,
       onSwitchSelected: () => {
@@ -446,8 +452,7 @@ export class DebateScene extends BaseScene {
       },
       onItemSelected: () => {
         this.#callbackHandled = true;
-        this.#battleMenu.hideMainBattleMenu();
-        this.#stateMachine.setState(DEBATE_STATES.AGREE);
+        this.#showBagOverlay();
       },
       infoLine1: 'Choose your',
       infoLine2: 'move.',
@@ -877,7 +882,6 @@ export class DebateScene extends BaseScene {
                         this.#dialogueText.setText(
                           this.#dialogueText.text + nextChar,
                         );
-                        this.#autoScrollDialogue();
                       } else if (
                         this.#streamComplete &&
                         this.#streamTimer
@@ -892,22 +896,77 @@ export class DebateScene extends BaseScene {
               );
               this._controls.lockInput = false;
             },
+            onJudging: (phase) => {
+              if (phase === 'player') {
+                this.#statusText.setText('The judge evaluates the argument...').setAlpha(1);
+              } else if (phase === 'counter') {
+                this.#statusText.setText('The judge evaluates their counter...').setAlpha(1);
+              }
+            },
+            onPlayerJudgeResult: (data) => {
+              this.#statusText.setAlpha(0);
+              this.#prevPhilHp = this.#philosopherHp;
+              this.#philosopherHp = data.battle.philosopherHp;
+              this.#pendingPlayerJudgeData = data;
+
+              // Animate philosopher taking damage
+              const philDmg = this.#prevPhilHp - this.#philosopherHp;
+              if (philDmg > 0) {
+                this.#activeEnemyMonster.takeDamage(philDmg, () => {});
+                this.#activeEnemyMonster.playTakeDamageAnimation(() => {});
+                if (philDmg >= 15) {
+                  this.cameras.main.shake(300, 0.01);
+                }
+              }
+              // Ally/toolkit moves: philosopher streams in parallel,
+              // the onToolkitArgument handler manages stream display.
+            },
             onText: (chunk) => {
               this.#statusText.setAlpha(0);
               this.#appendStreamText(chunk);
             },
-            onJudging: () => {
-              this.#statusText.setText('The judge evaluates...').setAlpha(1);
+            onCounterJudgeResult: (data) => {
+              this.#pendingCounterJudgeData = data;
             },
             onResult: (data) => {
               this.#statusText.setAlpha(0);
-              this.#prevPhilHp = this.#philosopherHp;
               this.#prevPlayerHp = this.#playerHp;
               this.#playerHp = data.battle.playerHp;
-              this.#philosopherHp = data.battle.philosopherHp;
               this.#exchanges = data.battle.exchanges;
-              this.#pendingJudgeData = data;
-              this.#stateMachine.setState(DEBATE_STATES.DAMAGE_ANIM);
+
+              // Build combined judge data for the overlay
+              const playerData = this.#pendingPlayerJudgeData || {};
+              const counterData = this.#pendingCounterJudgeData || {};
+              this.#pendingJudgeData = {
+                judgeScores: playerData.judgeScores || {},
+                counterJudgeScores: counterData.counterJudgeScores || null,
+                damage: {
+                  playerDamage: playerData.damage ? playerData.damage.playerDamage : 0,
+                  philosopherDamage: counterData.damage ? counterData.damage.philosopherDamage : 0,
+                  weightedScore: playerData.damage ? playerData.damage.weightedScore : 5,
+                  counterWeightedScore: counterData.damage ? counterData.damage.counterWeightedScore : 0,
+                  typeEffective: playerData.damage ? playerData.damage.typeEffective : false,
+                  firstExchange: playerData.damage ? playerData.damage.firstExchange : false,
+                },
+                combo: data.combo,
+                shouldSignatureMove: data.shouldSignatureMove,
+              };
+              this.#pendingPlayerJudgeData = null;
+              this.#pendingCounterJudgeData = null;
+
+              // Wait for stream buffer to drain, then go to DAMAGE_ANIM
+              const waitForBuffer = this.time.addEvent({
+                delay: 100,
+                callback: () => {
+                  if (this.#streamBuffer.length === 0) {
+                    waitForBuffer.destroy();
+                    this.time.delayedCall(500, () => {
+                      this.#stateMachine.setState(DEBATE_STATES.DAMAGE_ANIM);
+                    });
+                  }
+                },
+                loop: true,
+              });
             },
             onBattleEnd: (reward) => {
               this.#battleReward = reward;
@@ -915,23 +974,17 @@ export class DebateScene extends BaseScene {
             onDone: () => {
               this.#statusText.setAlpha(0);
               this.#endStream();
-              const waitForBuffer = this.time.addEvent({
-                delay: 100,
-                callback: () => {
-                  if (this.#streamBuffer.length === 0) {
-                    waitForBuffer.destroy();
-                    // Safety: if onResult never fired, recover to PLAYER_INPUT
-                    if (this.#stateMachine.currentStateName === DEBATE_STATES.PHILOSOPHER_ALLY_ARGUES) {
-                      this.#battleMenu.updateInfoPaneMessageNoInputRequired(
-                        'Something went wrong. Returning to menu.',
-                      );
-                      this.time.delayedCall(1500, () => {
-                        this.#stateMachine.setState(DEBATE_STATES.PLAYER_INPUT);
-                      });
-                    }
-                  }
-                },
-                loop: true,
+              // Safety: if onResult never fired, recover to PLAYER_INPUT
+              this.time.delayedCall(500, () => {
+                if (this.#stateMachine.currentStateName === DEBATE_STATES.PHILOSOPHER_ALLY_ARGUES && !this.#pendingJudgeData) {
+                  this.#flushStreamBuffer();
+                  this.#battleMenu.updateInfoPaneMessageNoInputRequired(
+                    'Something went wrong. Returning to menu.',
+                  );
+                  this.time.delayedCall(1500, () => {
+                    this.#stateMachine.setState(DEBATE_STATES.PLAYER_INPUT);
+                  });
+                }
               });
             },
             onError: (err) => {
@@ -960,16 +1013,20 @@ export class DebateScene extends BaseScene {
         const phil = this.#sceneData.philosopher;
 
         const isToolkitMove = this.#playerArgument === '[TOOLKIT]';
+        const isAllyMove = this.#playerArgument && this.#playerArgument.match(/^\[PHILOSOPHER_ALLY:/i);
         this.#statusText
           .setText(
             isToolkitMove
               ? 'Your toolkit generates an argument...'
-              : (phil.thinking_text || `${phil.name} considers your words...`),
+              : 'The judge evaluates your argument...',
           )
           .setAlpha(1);
 
-        if (!isToolkitMove) {
-          this.#beginStreamText();
+        // Don't beginStreamText yet — wait for player judge result to land first,
+        // then the onPlayerJudgeResult handler will start the stream display.
+        // Exception: toolkit/ally moves show the generated argument first.
+        if (isToolkitMove || isAllyMove) {
+          // Toolkit flow handles its own stream init in onToolkitArgument
         }
 
         streamBattleMove(
@@ -1025,7 +1082,6 @@ export class DebateScene extends BaseScene {
                         this.#dialogueText.setText(
                           this.#dialogueText.text + nextChar,
                         );
-                        this.#autoScrollDialogue();
                       } else if (
                         this.#streamComplete &&
                         this.#streamTimer
@@ -1040,28 +1096,90 @@ export class DebateScene extends BaseScene {
               );
               this._controls.lockInput = false;
             },
+            onJudging: (phase) => {
+              if (phase === 'player') {
+                this.#statusText
+                  .setText('The judge evaluates your argument...')
+                  .setAlpha(1);
+              } else if (phase === 'counter') {
+                this.#statusText
+                  .setText('The judge evaluates their counter...')
+                  .setAlpha(1);
+              }
+            },
+            // Phase 1: Player's attack lands — animate philosopher HP drop
+            onPlayerJudgeResult: (data) => {
+              this.#statusText.setAlpha(0);
+
+              // Store previous philosopher HP, then update
+              this.#prevPhilHp = this.#philosopherHp;
+              this.#philosopherHp = data.battle.philosopherHp;
+
+              // Store player judge data for the overlay later
+              this.#pendingPlayerJudgeData = data;
+
+              // Animate philosopher taking damage
+              const philDmg = this.#prevPhilHp - this.#philosopherHp;
+              if (philDmg > 0) {
+                this.#activeEnemyMonster.takeDamage(philDmg, () => {});
+                this.#activeEnemyMonster.playTakeDamageAnimation(() => {});
+                if (philDmg >= 15) {
+                  this.cameras.main.shake(300, 0.01);
+                }
+              }
+
+              // For toolkit/ally moves, the philosopher streams in parallel
+              // and the toolkit handler manages stream display.
+              // For normal moves, clear dialogue and prepare for philosopher's response.
+              if (!isToolkitMove && !isAllyMove) {
+                this.time.delayedCall(600, () => {
+                  this.#dialogueText.setText('');
+                  this.#dialogueText.y = this.#dialogueAreaTop;
+                  this.#statusText
+                    .setText(phil.thinking_text || `${phil.name} responds...`)
+                    .setAlpha(1);
+                  this.#beginStreamText();
+                });
+              }
+            },
             onText: (chunk) => {
               this.#statusText.setAlpha(0);
               this.#appendStreamText(chunk);
             },
-            onJudging: () => {
-              this.#statusText
-                .setText('The judge evaluates your argument...')
-                .setAlpha(1);
+            // Phase 2: Philosopher's counter scored — store for DAMAGE_ANIM
+            onCounterJudgeResult: (data) => {
+              this.#pendingCounterJudgeData = data;
             },
             onResult: (data) => {
               this.#statusText.setAlpha(0);
 
-              // Store previous HP before updating
-              this.#prevPhilHp = this.#philosopherHp;
+              // Store previous player HP for counter damage animation
               this.#prevPlayerHp = this.#playerHp;
-
               this.#playerHp = data.battle.playerHp;
-              this.#philosopherHp = data.battle.philosopherHp;
               this.#exchanges = data.battle.exchanges;
-              this.#pendingJudgeData = data;
 
-              // Wait for stream buffer to drain before transitioning
+              // Build combined judge data for the overlay
+              const playerData = this.#pendingPlayerJudgeData || {};
+              const counterData = this.#pendingCounterJudgeData || {};
+              this.#pendingJudgeData = {
+                judgeScores: playerData.judgeScores || {},
+                counterJudgeScores: counterData.counterJudgeScores || null,
+                damage: {
+                  playerDamage: playerData.damage ? playerData.damage.playerDamage : 0,
+                  philosopherDamage: counterData.damage ? counterData.damage.philosopherDamage : 0,
+                  weightedScore: playerData.damage ? playerData.damage.weightedScore : 5,
+                  counterWeightedScore: counterData.damage ? counterData.damage.counterWeightedScore : 0,
+                  typeEffective: playerData.damage ? playerData.damage.typeEffective : false,
+                  firstExchange: playerData.damage ? playerData.damage.firstExchange : false,
+                },
+                combo: data.combo,
+                shouldSignatureMove: data.shouldSignatureMove,
+              };
+              this.#pendingPlayerJudgeData = null;
+              this.#pendingCounterJudgeData = null;
+
+              // Wait for stream buffer to drain, then go to DAMAGE_ANIM
+              // (which now handles philosopher's counter damage to player)
               const waitForBuffer = this.time.addEvent({
                 delay: 100,
                 callback: () => {
@@ -1111,6 +1229,8 @@ export class DebateScene extends BaseScene {
     });
 
     // --- DAMAGE_ANIM ---
+    // Now handles Phase 2 only: philosopher's counter damage to player.
+    // Phase 1 (player's attack → philosopher HP drop) happens in onPlayerJudgeResult.
     this.#stateMachine.addState({
       name: DEBATE_STATES.DAMAGE_ANIM,
       onEnter: () => {
@@ -1123,34 +1243,39 @@ export class DebateScene extends BaseScene {
 
         this.#exchangeCounter.setText(`${this.#exchanges}/${this.#maxExchanges}`);
 
-        const philDamage = this.#prevPhilHp - this.#philosopherHp;
-        const playerDamage = this.#prevPlayerHp - this.#playerHp;
-
-        // Build judge display from stored data
         const judgeData = this.#pendingJudgeData;
         this.#pendingJudgeData = null;
         const isReconstruct = judgeData?._isReconstruct || false;
         const isOneShot = judgeData?._oneShot || false;
 
-        // One-shot animation: dramatic HP drop
+        // One-shot animation (reconstruct): dramatic HP drop on philosopher
         if (isOneShot) {
           this.#activeEnemyMonster.takeDamage(this.#prevPhilHp, () => {});
           this.#activeEnemyMonster.playTakeDamageAnimation(() => {});
           this.cameras.main.shake(500, 0.02);
+        } else if (!isReconstruct) {
+          // Standard moves: philosopher damage already animated in onPlayerJudgeResult.
+          // Now animate philosopher's counter damage to the player (Phase 2).
+          const playerDamage = this.#prevPlayerHp - this.#playerHp;
+          if (playerDamage > 0) {
+            this.#activePlayerMonster.takeDamage(playerDamage, () => {});
+            this.#activePlayerMonster.playTakeDamageAnimation(() => {});
+            if (playerDamage >= 15) {
+              this.cameras.main.shake(300, 0.01);
+            }
+          }
         } else {
-          // Animate philosopher damage
+          // Reconstruct moves: animate both damages here (no two-phase split)
+          const philDamage = this.#prevPhilHp - this.#philosopherHp;
+          const playerDamage = this.#prevPlayerHp - this.#playerHp;
           if (philDamage > 0) {
             this.#activeEnemyMonster.takeDamage(philDamage, () => {});
             this.#activeEnemyMonster.playTakeDamageAnimation(() => {});
           }
-
-          // Animate player damage
           if (playerDamage > 0) {
             this.#activePlayerMonster.takeDamage(playerDamage, () => {});
             this.#activePlayerMonster.playTakeDamageAnimation(() => {});
           }
-
-          // Camera shake for big hits
           if (philDamage >= 15 || playerDamage >= 15) {
             this.cameras.main.shake(300, 0.01);
           }
@@ -1593,7 +1718,6 @@ export class DebateScene extends BaseScene {
           const nextChar = this.#streamBuffer[0];
           this.#streamBuffer = this.#streamBuffer.substring(1);
           this.#dialogueText.setText(this.#dialogueText.text + nextChar);
-          this.#autoScrollDialogue();
         } else if (this.#streamComplete && this.#streamTimer) {
           this.#streamTimer.destroy();
           this.#streamTimer = null;
@@ -1850,6 +1974,7 @@ export class DebateScene extends BaseScene {
             philosopherId: phil.id,
             moveType: 'reconstruct',
             argument: reconstruction,
+            openingStatement: this.#activeOpening ? `${phil.name}: ${this.#activeOpening.text}` : undefined,
           },
           {
             onText: () => {},
@@ -1933,9 +2058,15 @@ export class DebateScene extends BaseScene {
       html += `<div style="font-style:italic;color:#c792ea;margin-bottom:10px;border-left:3px solid #533483;padding-left:10px;">${scores.philosopher_reaction}</div>`;
     }
 
-    // Judge commentary
+    // Judge commentary on player's argument
     if (scores.commentary) {
-      html += `<div style="margin-bottom:12px;"><span style="color:#c792ea;font-weight:bold;">JUDGE:</span> ${scores.commentary}</div>`;
+      html += `<div style="margin-bottom:12px;"><span style="color:#c792ea;font-weight:bold;">JUDGE</span> <span style="color:#82aaff;font-size:11px;">(your argument)</span><span style="color:#c792ea;font-weight:bold;">:</span> ${scores.commentary}</div>`;
+    }
+
+    // Counter judge commentary on philosopher's response (when available)
+    const counterScores = judgeData.counterJudgeScores;
+    if (counterScores && counterScores.commentary) {
+      html += `<div style="margin-bottom:12px;"><span style="color:#f78c6c;font-weight:bold;">JUDGE</span> <span style="color:#82aaff;font-size:11px;">(their counter)</span><span style="color:#f78c6c;font-weight:bold;">:</span> ${counterScores.commentary}</div>`;
     }
 
     // One-shot display
@@ -1978,9 +2109,12 @@ export class DebateScene extends BaseScene {
       // Summary line
       let scoreLine = `<div style="font-size:14px;"><b>Score: ${(dmg.weightedScore + keyItemBonus).toFixed(1)}/10</b>`;
       if (keyItemBonus > 0) scoreLine += ` <span style="color:#ffcc00;">(+${keyItemBonus.toFixed(1)} item)</span>`;
-      scoreLine += ` &mdash; You deal <span style="color:#ff6b6b;">${dmg.playerDamage} dmg</span>, take <span style="color:#ff6b6b;">${dmg.philosopherDamage} dmg</span>`;
+      if (dmg.firstExchange) {
+        scoreLine += ` &mdash; You deal <span style="color:#ff6b6b;">${dmg.playerDamage} dmg</span> <span style="color:#ffcc00;">(opening shot!)</span>`;
+      } else {
+        scoreLine += ` &mdash; You deal <span style="color:#ff6b6b;">${dmg.playerDamage} dmg</span>, take <span style="color:#ff6b6b;">${dmg.philosopherDamage} dmg</span>`;
+      }
       if (dmg.typeEffective) scoreLine += ' &mdash; <span style="color:#ffcc00;">SUPER EFFECTIVE!</span>';
-      if (dmg.verbosityDamage > 0) scoreLine += ` &mdash; <span style="color:#c792ea;">Rambles: -${dmg.verbosityDamage} HP</span>`;
       if (judgeData.combo) scoreLine += ` &mdash; <span style="color:#ffcc00;font-weight:bold;">${judgeData.combo.name}! (+${judgeData.combo.bonus})</span>`;
       scoreLine += '</div>';
       html += scoreLine;
@@ -2650,8 +2784,8 @@ export class DebateScene extends BaseScene {
   }
 
   /**
-   * Use a toolkit consumable: close bag, pre-fill the text input with the
-   * canned argument so the player can review/edit before submitting.
+   * Use a toolkit consumable: close bag, trigger LLM-generated argument
+   * via the [TOOLKIT] sentinel path on the server.
    * @param {string} moveType
    */
   #useToolkitItem(moveType) {
@@ -2662,19 +2796,10 @@ export class DebateScene extends BaseScene {
     this.#selectedMoveType = moveType;
     this.#selectedMoveIndex = MOVE_TYPES.findIndex((m) => m.id === moveType);
 
-    // Pre-fill with curated move_hint if available, else a random template
-    const moveHint = this.#activeOpening?.move_hints?.[moveType];
-    if (moveHint) {
-      this.#toolkitPrefill = moveHint;
-    } else {
-      const move = MOVE_TYPES.find((m) => m.id === moveType);
-      const templates = move?.templates || [];
-      this.#toolkitPrefill = templates.length > 0
-        ? templates[Math.floor(Math.random() * templates.length)]
-        : '';
-    }
-
-    this.#stateMachine.setState(DEBATE_STATES.TEXT_INPUT);
+    // Trigger the LLM generation path — server detects '[TOOLKIT]' and
+    // generates a full argument via Claude
+    this.#playerArgument = '[TOOLKIT]';
+    this.#stateMachine.setState(DEBATE_STATES.PHILOSOPHER_RESPONDS);
   }
 
   /** Close the bag overlay. Shows the battle menu unless suppressed. */

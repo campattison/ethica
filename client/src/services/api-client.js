@@ -97,8 +97,10 @@ export async function startBattle(philosopherId, philosopherData, playerId = 'de
  * @param {string} [params.playerId='default']
  * @param {object} callbacks
  * @param {function} callbacks.onText - Philosopher response text chunks
- * @param {function} callbacks.onJudging - Judge is evaluating
- * @param {function} callbacks.onResult - Judge scores + damage + battle state
+ * @param {function} callbacks.onJudging - Judge is evaluating (phase: 'player' or 'counter')
+ * @param {function} [callbacks.onPlayerJudgeResult] - Player's attack judged — philosopher takes damage
+ * @param {function} [callbacks.onCounterJudgeResult] - Philosopher's counter judged — player takes damage
+ * @param {function} callbacks.onResult - Final battle state + combo + signature
  * @param {function} [callbacks.onAgreeResult] - Agree move result (claim, contradiction, etc.)
  * @param {function} [callbacks.onToolkitArgument] - Auto-generated toolkit argument
  * @param {function} callbacks.onBattleEnd - Battle ended with reward
@@ -107,7 +109,7 @@ export async function startBattle(philosopherId, philosopherData, playerId = 'de
  */
 export function streamBattleMove(params, callbacks) {
   const { battleId, philosopherId, moveType, argument, frameworkTradition, beliefs, openingStatement, playerId = 'default' } = params;
-  const { onText, onJudging, onResult, onAgreeResult, onReconstructResult, onPhilosopherStatement, onToolkitArgument, onMoveSuggestions, onBattleEnd, onDone, onError } = callbacks;
+  const { onText, onJudging, onPlayerJudgeResult, onCounterJudgeResult, onResult, onAgreeResult, onReconstructResult, onPhilosopherStatement, onToolkitArgument, onMoveSuggestions, onBattleEnd, onDone, onError } = callbacks;
 
   fetch(`${API_BASE}/api/battle/move`, {
     method: 'POST',
@@ -139,7 +141,13 @@ export function streamBattleMove(params, callbacks) {
                     onText(data.text);
                     break;
                   case 'judging':
-                    onJudging();
+                    onJudging(data.phase);
+                    break;
+                  case 'player_judge_result':
+                    if (onPlayerJudgeResult) onPlayerJudgeResult(data);
+                    break;
+                  case 'counter_judge_result':
+                    if (onCounterJudgeResult) onCounterJudgeResult(data);
                     break;
                   case 'agree_result':
                     if (onAgreeResult) onAgreeResult(data);

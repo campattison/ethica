@@ -200,6 +200,21 @@ export class PreloadScene extends BaseScene {
     this.load.image(WORLD_ASSET_KEYS.FOREST_1_FOREGROUND, `${monsterTamerAssetPath}/map/forest_1_level_foreground.png`);
     this.load.tilemapTiledJSON(WORLD_ASSET_KEYS.FOREST_1_LEVEL, `assets/data/forest_1.json`);
 
+    // cave zone
+    this.load.image(WORLD_ASSET_KEYS.CAVE_BACKGROUND, `${monsterTamerAssetPath}/map/cave_level_background.png`);
+    this.load.image(WORLD_ASSET_KEYS.CAVE_FOREGROUND, `${monsterTamerAssetPath}/map/cave_level_foreground.png`);
+    this.load.tilemapTiledJSON(WORLD_ASSET_KEYS.CAVE_LEVEL, `assets/data/cave.json`);
+
+    // garden zone
+    this.load.image(WORLD_ASSET_KEYS.GARDEN_BACKGROUND, `${monsterTamerAssetPath}/map/garden_level_background.png`);
+    this.load.image(WORLD_ASSET_KEYS.GARDEN_FOREGROUND, `${monsterTamerAssetPath}/map/garden_level_foreground.png`);
+    this.load.tilemapTiledJSON(WORLD_ASSET_KEYS.GARDEN_LEVEL, `assets/data/garden.json`);
+
+    // emotive fields zone
+    this.load.image(WORLD_ASSET_KEYS.EMOTIVE_FIELDS_BACKGROUND, `${monsterTamerAssetPath}/map/emotive_fields_level_background.png`);
+    this.load.image(WORLD_ASSET_KEYS.EMOTIVE_FIELDS_FOREGROUND, `${monsterTamerAssetPath}/map/emotive_fields_level_foreground.png`);
+    this.load.tilemapTiledJSON(WORLD_ASSET_KEYS.EMOTIVE_FIELDS_LEVEL, `assets/data/emotive_fields.json`);
+
     // load character images
     this.load.spritesheet(CHARACTER_ASSET_KEYS.PLAYER, `${axulArtAssetPath}/character/custom.png`, {
       frameWidth: 64,

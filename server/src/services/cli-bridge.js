@@ -138,10 +138,11 @@ function queryPhilosopher(systemPrompt, conversationHistory, playerMessage, onDa
 }
 
 /**
- * Query the battle judge for scoring.
+ * Query the battle judge for scoring the PLAYER's argument.
+ * Context: what the player is responding to + the player's response.
  * Returns structured JSON with scores.
  */
-async function queryJudge(judgePrompt, philosopherArg, playerArg, moveType, philosopherName, previousCommentary) {
+async function queryJudge(judgePrompt, philosopherStatement, playerArg, moveType, philosopherName, previousCommentary) {
   let historyBlock = '';
   if (previousCommentary && previousCommentary.length > 0) {
     historyBlock = `\nYOUR PREVIOUS COMMENTARY (do NOT repeat this language — find new observations):\n${previousCommentary.map((c, i) => `  Round ${i + 1}: "${c}"`).join('\n')}\n`;
@@ -150,11 +151,11 @@ async function queryJudge(judgePrompt, philosopherArg, playerArg, moveType, phil
   const prompt = `${judgePrompt}
 ${historyBlock}
 PHILOSOPHER: ${philosopherName}
-PHILOSOPHER'S ARGUMENT: ${philosopherArg}
+PHILOSOPHER'S STATEMENT (what the student is responding to): ${philosopherStatement}
 PLAYER'S MOVE TYPE: ${moveType}
 PLAYER'S ARGUMENT: ${playerArg}`;
 
-  const response = await queryClaudeRaw(prompt, { timeout: 60000, model: 'sonnet' });
+  const response = await queryClaudeRaw(prompt, { timeout: 90000, model: 'sonnet' });
 
   // Parse JSON from response — handle markdown code fences
   let jsonStr = response;
@@ -172,6 +173,43 @@ PLAYER'S ARGUMENT: ${playerArg}`;
       return JSON.parse(objMatch[0]);
     }
     throw new Error(`Failed to parse judge response as JSON: ${response.slice(0, 200)}`);
+  }
+}
+
+/**
+ * Query the counter judge for scoring the PHILOSOPHER's response.
+ * Context: what the philosopher is responding to (player's argument) + the philosopher's counter.
+ * Returns structured JSON with scores.
+ */
+async function queryCounterJudge(counterJudgePrompt, playerArg, philosopherResponse, philosopherName, previousCommentary) {
+  let historyBlock = '';
+  if (previousCommentary && previousCommentary.length > 0) {
+    historyBlock = `\nYOUR PREVIOUS COMMENTARY (do NOT repeat this language — find new observations):\n${previousCommentary.map((c, i) => `  Round ${i + 1}: "${c}"`).join('\n')}\n`;
+  }
+
+  const prompt = `${counterJudgePrompt}
+${historyBlock}
+PHILOSOPHER: ${philosopherName}
+STUDENT'S ARGUMENT (what the philosopher is responding to): ${playerArg}
+PHILOSOPHER'S RESPONSE: ${philosopherResponse}`;
+
+  const response = await queryClaudeRaw(prompt, { timeout: 90000, model: 'sonnet' });
+
+  // Parse JSON from response — handle markdown code fences
+  let jsonStr = response;
+  const fenceMatch = response.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if (fenceMatch) {
+    jsonStr = fenceMatch[1];
+  }
+
+  try {
+    return JSON.parse(jsonStr.trim());
+  } catch (e) {
+    const objMatch = response.match(/\{[\s\S]*\}/);
+    if (objMatch) {
+      return JSON.parse(objMatch[0]);
+    }
+    throw new Error(`Failed to parse counter judge response as JSON: ${response.slice(0, 200)}`);
   }
 }
 
@@ -194,7 +232,7 @@ ${beliefList}
 
 Evaluate whether agreeing with this philosopher's claim contradicts any existing beliefs. Return a JSON object.`;
 
-  const response = await queryClaudeRaw(prompt, { timeout: 60000, model: 'sonnet' });
+  const response = await queryClaudeRaw(prompt, { timeout: 90000, model: 'sonnet' });
 
   // Parse JSON from response — handle markdown code fences
   let jsonStr = response;
@@ -229,7 +267,7 @@ PLAYER'S RECONSTRUCTION AND CRITIQUE: ${playerReconstruction}
 
 Evaluate the player's reconstruction and return a JSON object.`;
 
-  const response = await queryClaudeRaw(prompt, { timeout: 60000, model: 'sonnet' });
+  const response = await queryClaudeRaw(prompt, { timeout: 90000, model: 'sonnet' });
 
   // Parse JSON from response — handle markdown code fences
   let jsonStr = response;
@@ -324,6 +362,7 @@ module.exports = {
   queryClaudeRaw,
   queryPhilosopher,
   queryJudge,
+  queryCounterJudge,
   queryAgreeJudge,
   queryReconstructJudge,
   querySuggestMoves,

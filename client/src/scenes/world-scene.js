@@ -13,6 +13,7 @@ import {
 import { CANNOT_READ_SIGN_TEXT, SAMPLE_TEXT } from '../utils/text-utils.js';
 import { NPC, NPC_MOVEMENT_PATTERN } from '../world/characters/npc.js';
 import { WorldMenu } from '../world/world-menu.js';
+import { ConfirmationMenu, CONFIRMATION_MENU_OPTIONS } from '../common/menu/confirmation-menu.js';
 import { BaseScene } from './base-scene.js';
 import { DataUtils } from '../utils/data-utils.js';
 import { playBackgroundMusic, playSoundFx } from '../utils/audio-utils.js';
@@ -97,6 +98,10 @@ export class WorldScene extends BaseScene {
   #cameraRegions;
   /** @type {{ [key: string]: Phaser.Tilemaps.Tilemap}} */
   #tiledLevelMaps;
+  /** @type {ConfirmationMenu} */
+  #encounterConfirmationMenu;
+  /** @type {object | undefined} */
+  #pendingEncounterData;
 
   constructor() {
     super({
@@ -288,6 +293,7 @@ export class WorldScene extends BaseScene {
 
     // create menu
     this.#menu = new WorldMenu(this);
+    this.#encounterConfirmationMenu = new ConfirmationMenu(this);
 
     // create event zones
     this.#createEventEncounterZones(map);
@@ -329,6 +335,31 @@ export class WorldScene extends BaseScene {
 
     if (this.#wildMonsterEncountered) {
       this.#player.update(time);
+      return;
+    }
+
+    // handle encounter confirmation menu input
+    if (this.#encounterConfirmationMenu.isVisible) {
+      const dirOnce = this._controls.getDirectionKeyJustPressed();
+      if (dirOnce !== DIRECTION.NONE) {
+        this.#encounterConfirmationMenu.handlePlayerInput(dirOnce);
+      }
+      if (this._controls.wasSpaceKeyPressed()) {
+        this.#encounterConfirmationMenu.handlePlayerInput('OK');
+        if (this.#encounterConfirmationMenu.selectedMenuOption === CONFIRMATION_MENU_OPTIONS.YES) {
+          this.#encounterConfirmationMenu.hide();
+          this.#launchPendingEncounter();
+        } else if (this.#encounterConfirmationMenu.selectedMenuOption === CONFIRMATION_MENU_OPTIONS.NO) {
+          this.#encounterConfirmationMenu.hide();
+          this.#declinePendingEncounter();
+        }
+      }
+      if (this._controls.wasBackKeyPressed()) {
+        this.#encounterConfirmationMenu.hide();
+        this.#declinePendingEncounter();
+      }
+      this.#player.update(time);
+      this.#npcs.forEach((npc) => npc.update(time));
       return;
     }
 
@@ -452,6 +483,11 @@ export class WorldScene extends BaseScene {
 
     if (this.#dialogUi.isVisible && !this.#dialogUi.moreMessagesToShow) {
       this.#dialogUi.hideDialogModal();
+      // if there's a pending encounter, show the confirmation menu
+      if (this.#pendingEncounterData) {
+        this.#encounterConfirmationMenu.show();
+        return;
+      }
       if (this.#currentCutSceneId !== undefined) {
         this.#isProcessingCutSceneEvent = false;
         this.#handleCutSceneInteraction();
@@ -626,28 +662,22 @@ export class WorldScene extends BaseScene {
 
       const philosopher = DataUtils.getPhilosopherById(this, randomPhilosopherId);
       if (philosopher) {
+        // store pending encounter and prompt the player
+        this.#wildMonsterEncountered = false;
         if (philosopher.role === 'quiz_goon') {
-          const quizData = {
-            philosopher: philosopher,
-            npcFrame: philosopher.npcFrame,
-            isWild: true,
+          this.#pendingEncounterData = {
+            type: 'quiz',
+            sceneKey: SCENE_KEYS.QUIZ_BATTLE_SCENE,
+            data: { philosopher, npcFrame: philosopher.npcFrame, isWild: true },
           };
-          this.cameras.main.fadeOut(2000);
-          this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-            this.scene.start(SCENE_KEYS.QUIZ_BATTLE_SCENE, quizData);
-          });
         } else {
-          /** @type {import('./debate-scene.js').DebateSceneData} */
-          const debateData = {
-            philosopher: philosopher,
-            npcFrame: philosopher.npcFrame,
-            isWild: true,
+          this.#pendingEncounterData = {
+            type: 'debate',
+            sceneKey: SCENE_KEYS.DEBATE_SCENE,
+            data: { philosopher, npcFrame: philosopher.npcFrame, isWild: true },
           };
-          this.cameras.main.fadeOut(2000);
-          this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-            this.scene.start(SCENE_KEYS.DEBATE_SCENE, debateData);
-          });
         }
+        this.#dialogUi.showDialogModal([`${philosopher.name} wants to debate!`]);
       }
     }
   }
@@ -660,6 +690,7 @@ export class WorldScene extends BaseScene {
       this._controls.isInputLocked ||
       this.#dialogUi.isVisible ||
       this.#menu.isVisible ||
+      this.#encounterConfirmationMenu.isVisible ||
       this.#isProcessingNpcEvent ||
       this.#currentCutSceneId !== undefined
     );
@@ -931,10 +962,25 @@ export class WorldScene extends BaseScene {
         };
         this.#startBattleScene(dataToPass);
         break;
-      case NPC_EVENT_TYPE.DEBATE:
+      case NPC_EVENT_TYPE.DEBATE: {
         this.#isProcessingNpcEvent = true;
-        this.#startPhilosophicalDebate(eventToHandle);
+        const philosopherId = eventToHandle.data.philosopherId;
+        const philosopher = DataUtils.getPhilosopherById(this, philosopherId);
+        if (!philosopher) {
+          console.error(`[WorldScene] Philosopher not found: ${philosopherId}`);
+          this.#isProcessingNpcEvent = false;
+          this.#npcPlayerIsInteractingWith.isTalkingToPlayer = false;
+          this.#npcPlayerIsInteractingWith = undefined;
+          this.#lastNpcEventHandledIndex = -1;
+          break;
+        }
+        this.#pendingEncounterData = {
+          type: 'npc_debate',
+          eventToHandle,
+        };
+        this.#dialogUi.showDialogModal([`${philosopher.name} challenges you to a debate!`]);
         break;
+      }
       case NPC_EVENT_TYPE.DEBATE_ARENA:
         this.#isProcessingNpcEvent = true;
         this.#openDebateArena();
@@ -1442,6 +1488,40 @@ export class WorldScene extends BaseScene {
     const sceneDataToPass = { previousSceneName: SCENE_KEYS.WORLD_SCENE };
     this.scene.launch(SCENE_KEYS.ARENA_SCENE, sceneDataToPass);
     this.scene.pause(SCENE_KEYS.WORLD_SCENE);
+  }
+
+  #launchPendingEncounter() {
+    const pending = this.#pendingEncounterData;
+    this.#pendingEncounterData = undefined;
+    if (!pending) return;
+
+    if (pending.type === 'npc_debate') {
+      this.#startPhilosophicalDebate(pending.eventToHandle);
+    } else {
+      // wild encounter (debate or quiz)
+      this.#wildMonsterEncountered = true;
+      this.cameras.main.fadeOut(2000);
+      this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+        this.scene.start(pending.sceneKey, pending.data);
+      });
+    }
+  }
+
+  #declinePendingEncounter() {
+    const pending = this.#pendingEncounterData;
+    this.#pendingEncounterData = undefined;
+    if (!pending) return;
+
+    if (pending.type === 'npc_debate') {
+      // clean up NPC interaction state — they let you walk away
+      this.#isProcessingNpcEvent = false;
+      if (this.#npcPlayerIsInteractingWith) {
+        this.#npcPlayerIsInteractingWith.isTalkingToPlayer = false;
+        this.#npcPlayerIsInteractingWith = undefined;
+      }
+      this.#lastNpcEventHandledIndex = -1;
+    }
+    // wild encounters: just resume normal play (wildMonsterEncountered already false)
   }
 
   #startPhilosophicalDebate(eventToHandle) {

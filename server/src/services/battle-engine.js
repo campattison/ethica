@@ -107,23 +107,19 @@ class BattleEngine {
   }
 
   /**
-   * Calculate damage from a judge evaluation.
+   * Calculate player's damage to philosopher from player judge scores.
+   * Higher player score = more damage to philosopher.
    */
-  calculateDamage(judgeScores, moveType, philosopherTradition, frameworkTradition) {
-    const modified = this.applyMoveModifiers(judgeScores, moveType, philosopherTradition, frameworkTradition);
+  calculatePlayerDamage(playerJudgeScores, moveType, philosopherTradition, frameworkTradition) {
+    const modified = this.applyMoveModifiers(playerJudgeScores, moveType, philosopherTradition, frameworkTradition);
     const weightedScore = this.calculateWeightedScore(modified);
     const typeMultiplier = modified._typeMultiplier || 1.0;
     const moveMult = MOVE_BONUSES[moveType]?.damage_mult || 1.0;
 
-    // Player damage to philosopher (higher score = more damage)
-    let playerDamage = Math.max(3, Math.floor(weightedScore * 3.5 * moveMult * typeMultiplier));
-
-    // Philosopher damage to player (lower score = more damage from philosopher)
-    let philosopherDamage = Math.max(3, Math.floor((10 - weightedScore) * 2.5));
+    const playerDamage = Math.max(3, Math.floor(weightedScore * 3.5 * moveMult * typeMultiplier));
 
     return {
       playerDamage,
-      philosopherDamage,
       weightedScore,
       typeMultiplier,
       typeEffective: typeMultiplier > 1.0,
@@ -131,55 +127,110 @@ class BattleEngine {
   }
 
   /**
-   * Process a battle exchange.
+   * Calculate philosopher's damage to player from counter judge scores.
+   * Higher counter score = philosopher countered well = more damage to player.
    */
-  processExchange(battleId, judgeScores, moveType, playerArg, philosopherArg, frameworkTradition) {
+  calculatePhilosopherDamage(counterJudgeScores) {
+    const weightedScore = this.calculateWeightedScore(counterJudgeScores);
+
+    const philosopherDamage = Math.max(3, Math.floor(weightedScore * 2.5));
+
+    return {
+      philosopherDamage,
+      counterWeightedScore: weightedScore,
+    };
+  }
+
+  /**
+   * Phase 1: Apply player's attack damage to philosopher.
+   * Called after player judge scores are available, BEFORE philosopher responds.
+   * Returns intermediate battle state for the client to animate.
+   */
+  applyPlayerAttack(battleId, playerJudgeScores, moveType, playerArg, frameworkTradition) {
     const battle = this.battles.get(battleId);
     if (!battle || battle.status !== 'active') {
       return { error: 'Battle not active' };
     }
 
-    const damage = this.calculateDamage(
-      judgeScores,
+    const playerDmg = this.calculatePlayerDamage(
+      playerJudgeScores,
       moveType,
       battle.philosopher.tradition,
       frameworkTradition
     );
 
-    // Verbosity penalty — long philosopher speeches cost conviction
-    const wordCount = philosopherArg ? philosopherArg.split(/\s+/).length : 0;
-    let verbosityDamage = 0;
-    if (wordCount > 200) {
-      verbosityDamage = Math.floor((wordCount - 200) / 20); // 1 damage per 20 words over 200
-      verbosityDamage = Math.min(verbosityDamage, 10); // cap at 10
-    }
+    // Apply player's damage to philosopher
+    battle.philosopherHp = Math.max(0, battle.philosopherHp - playerDmg.playerDamage);
 
-    // Apply damage
-    battle.philosopherHp = Math.max(0, battle.philosopherHp - damage.playerDamage - verbosityDamage);
-    battle.playerHp = Math.max(0, battle.playerHp - damage.philosopherDamage);
-    battle.exchanges++;
-
-    // Track moves for combo detection
+    // Track player's move
     battle.comboTracker.push(moveType);
     battle.playerMoves.push({ moveType, argument: playerArg });
-    battle.philosopherMoves.push({ argument: philosopherArg });
-    battle.scores.push({ ...judgeScores, ...damage });
 
-    // Check for Socratic debuff
-    if (moveType === 'socratic_questioning') {
-      battle._socraticDebuff = true;
-    } else {
-      battle._socraticDebuff = false;
+    // Stash player judge data for finalizeExchange
+    battle._pendingPlayerJudge = { ...playerJudgeScores, ...playerDmg };
+
+    const isFirstExchange = battle.exchanges === 0;
+
+    return {
+      damage: { ...playerDmg, firstExchange: isFirstExchange },
+      battle: {
+        playerHp: battle.playerHp,
+        philosopherHp: battle.philosopherHp,
+        exchanges: battle.exchanges,
+        maxExchanges: battle.maxExchanges,
+        status: battle.status,
+      },
+    };
+  }
+
+  /**
+   * Phase 2: Apply philosopher's counter damage and finalize the exchange.
+   * Called after philosopher has responded and counter judge scores are available.
+   * On first exchange, counterJudgeScores is null (philosopher gets no retaliation).
+   */
+  applyPhilosopherCounter(battleId, counterJudgeScores, philosopherArg) {
+    const battle = this.battles.get(battleId);
+    if (!battle || battle.status !== 'active') {
+      return { error: 'Battle not active' };
     }
 
-    // Check signature move threshold
+    const isFirstExchange = battle.exchanges === 0;
+
+    // Calculate philosopher's retaliation (skipped on first exchange)
+    let philDmg = { philosopherDamage: 0, counterWeightedScore: 0 };
+    if (!isFirstExchange && counterJudgeScores) {
+      philDmg = this.calculatePhilosopherDamage(counterJudgeScores);
+      battle.playerHp = Math.max(0, battle.playerHp - philDmg.philosopherDamage);
+    }
+
+    // Track philosopher's move
+    battle.philosopherMoves.push({ argument: philosopherArg });
+    battle.exchanges++;
+
+    // Store combined scores for history
+    const pending = battle._pendingPlayerJudge || {};
+    battle.scores.push({
+      ...pending,
+      playerCommentary: pending.commentary,
+      counterCommentary: counterJudgeScores ? counterJudgeScores.commentary : null,
+      philosopherDamage: philDmg.philosopherDamage,
+      counterWeightedScore: philDmg.counterWeightedScore,
+      firstExchange: isFirstExchange,
+    });
+    delete battle._pendingPlayerJudge;
+
+    // Socratic debuff
+    const lastMove = battle.comboTracker[battle.comboTracker.length - 1];
+    battle._socraticDebuff = lastMove === 'socratic_questioning';
+
+    // Signature move threshold
     const shouldSignature = !battle.signatureMoveUsed &&
       battle.philosopherHp <= DEFAULT_PHILOSOPHER_HP * SIGNATURE_MOVE_THRESHOLD;
 
-    // Detect combos
+    // Combos
     const combo = this.detectCombo(battle.comboTracker);
 
-    // Check win/lose conditions
+    // Win/lose conditions
     if (battle.philosopherHp <= 0) {
       battle.status = 'player_win';
     } else if (battle.playerHp <= 0) {
@@ -189,7 +240,11 @@ class BattleEngine {
     }
 
     return {
-      damage: { ...damage, verbosityDamage },
+      damage: {
+        philosopherDamage: philDmg.philosopherDamage,
+        counterWeightedScore: philDmg.counterWeightedScore,
+        firstExchange: isFirstExchange,
+      },
       battle: {
         playerHp: battle.playerHp,
         philosopherHp: battle.philosopherHp,
@@ -312,6 +367,12 @@ class BattleEngine {
       philosopherDamage += 5;
     }
 
+    // First exchange: player gets a free shot — no philosopher damage back
+    const isFirstExchange = battle.exchanges === 0;
+    if (isFirstExchange) {
+      philosopherDamage = 0;
+    }
+
     // Apply damage
     battle.philosopherHp = Math.max(0, battle.philosopherHp - playerDamage);
     battle.playerHp = Math.max(0, battle.playerHp - philosopherDamage);
@@ -332,7 +393,7 @@ class BattleEngine {
     }
 
     return {
-      damage: { playerDamage, philosopherDamage, weightedScore },
+      damage: { playerDamage, philosopherDamage, weightedScore, firstExchange: isFirstExchange },
       battle: {
         playerHp: battle.playerHp,
         philosopherHp: battle.philosopherHp,

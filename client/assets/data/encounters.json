@@ -36,5 +36,32 @@
     ["wolf", 8],
     ["anscombe", 7],
     ["wiggins", 7]
+  ],
+  "4": [
+    ["quiz_examiner", 20],
+    ["quiz_inquisitor", 20],
+    ["quiz_sophist", 20],
+    ["hobbes", 12],
+    ["plato", 10],
+    ["kant", 10],
+    ["nietzsche", 8]
+  ],
+  "5": [
+    ["quiz_heckler", 18],
+    ["quiz_pedant", 18],
+    ["quiz_provocateur", 14],
+    ["anscombe", 12],
+    ["murdoch", 12],
+    ["mcdowell", 13],
+    ["wolf", 13]
+  ],
+  "6": [
+    ["quiz_skeptic", 18],
+    ["quiz_provocateur", 18],
+    ["quiz_heckler", 14],
+    ["moore", 13],
+    ["ayer", 13],
+    ["dewey", 12],
+    ["stevenson", 12]
   ]
 }

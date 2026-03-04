@@ -179,3 +179,45 @@
 **Decisions**: Judge overlay reuses existing dark-blue theme; Free Form always at index 0; move suggestions are non-fatal (fallback to static menu); toolkit items still use original MOVE_TYPES.
 **State**: All 3 planned changes + capture ball grant implemented. Needs playtesting. Minor follow-up: debate potion heal amount mismatch (20 vs 30), no shop system yet.
 **Session**: `20260216-112259-6561` | Claude: `4402b2a8-abfa-4349-85e9-13fca9e87968`
+
+## 2026-02-17 | TerMinty-1020
+
+**Work**: Continued map overhaul — fixed tile GIDs, camera bounds, NPC placement, encounter system. All zones rendered distinctly. User tested and decided to revert; all changes rolled back to 75b8466.
+**Decisions**: Reverted everything per user request — map generation approach needs rethinking before next attempt.
+**State**: Repo clean at commit 75b8466. Map overhaul plan exists at `~/.claude/plans/indexed-enchanting-cloud.md`. Tile catalog at `/tmp/tileset-analysis/TILE_CATALOG.md` (some descriptions wrong — GID 65 is sand, 66 is green vegetation). Original PNG backups at `/tmp/original_ethica_*.png`.
+**Session**: `20260217-181523-1020`
+
+## 2026-02-20 | TerMinty-0483
+
+**Work**: Added decline-challenge option to philosopher encounters — both wild (random) and NPC encounters now show a dialog + YES/NO confirmation menu before launching debates/quizzes.
+**Decisions**: Reused existing ConfirmationMenu class for consistency; dialog-first then menu pattern matches game's interaction rhythm.
+**State**: Implemented in world-scene.js. Needs browser testing to verify menu positioning and state cleanup edge cases.
+**Session**: `20260220-190950-0483`
+
+## 2026-02-21 | TerMinty-6ca1 (continuation as 6f91)
+
+**Work**: Continued Phase 1 zone buildout. Completed cave NPC ID fix, built garden (25x25) and emotive_fields (30x25) maps via Python builder scripts. Fixed blue-sky tile misidentification through 3 rounds of pixel analysis. Registered all 9 asset keys, 9 preload calls, encounter areas 4-6, NPCs 28-31, and 3 scene transitions in main_1.json. QA passed 10/11 checks. User flagged maps as visually poor — researched pre-built map alternatives; found none exist as drop-in assets.
+**Decisions**: Documented correct tile IDs in ZONE_BUILDOUT_PLAN.md (tiles 10-15 are BLUE sky, not grass). Phase 2+ approach needs rethinking — algorithmic tile placement produces flat, repetitive maps.
+**State**: Phase 1 complete (cave, garden, emotive_fields all wired up). Phase 2-4 blocked on map quality strategy. User unhappy with auto-generated visual quality. Three paths: hand-craft in Tiled, AI image generation for PNGs, or improved autotiling scripts.
+**Session**: `20260220-100031-6ca1` (original) → `20260221-172852-6f91` (continuation)
+
+## 2026-02-21 | TerMinty-78e3
+
+**Work**: Built agent-designed map system — universal assembler (`tools/assemble_map.py`), tile reference doc, and redesigned all 3 Phase 1 zones (garden 25×25, cave 25×30, emotive_fields 30×25) using Claude designer agents instead of Python random.choice() scripts. All zones assembled with correct collision, encounter, NPC, and transition data.
+**Decisions**: Used floor_plan auto-tiling for cave (wall edges by adjacency) vs explicit grids for garden/emotive_fields. Kept all existing NPC IDs, encounter area IDs, and transition IDs unchanged. No game source code modified.
+**State**: All 3 zones assembled and PNGs generated. Pending: in-game testing (`npm start`), Phase D zones (archives, agora) deferred until Phase 1 proven.
+**Session**: `20260221-173031-78e3`
+
+## 2026-02-22 | TerMinty-7712
+
+**Work**: Fixed 6 Ethica debate bugs — reconstruct move crash (opening statement not reaching server), auto-scroll too fast (disabled during streaming), judge errors (CLAUDECODE nesting guard + missing fallback scores), bag inaccessible (promoted to main battle menu), toolkit items producing templates instead of LLM arguments (wired to [TOOLKIT] server path), and ramble damage removed entirely.
+**Decisions**: Replaced AGREE with BAG in the 2x2 battle menu grid rather than adding a 5th option (avoids invasive BattleMenu refactor). AGREE moved to bag tab 5 where it already existed. Ramble damage fully removed rather than tuned — Cameron confirmed it doesn't work as intended.
+**State**: All fixes applied to working tree, server restarted and tested. Pending: git commit of all changes.
+**Session**: `20260222-104848-7712`
+
+## 2026-02-23 | TerMinty-7473
+
+**Work**: Fixed judge and toolkit failures — diagnosed CLAUDECODE nesting guard (uncommitted fix from 7712) and Opus timeout as dual root causes. Made model configurable per CLI call: philosopher stays Opus, judge/toolkit/suggestions switched to Sonnet. Increased timeouts to 60-90s to handle rate limit contention with active Claude Code sessions. Added error visibility to fallback commentary.
+**Decisions**: Sonnet for utility calls (judge scoring, toolkit generation, move suggestions) — sufficient quality, 3-5x faster. Generous timeouts for rate limit contention.
+**State**: Judge and toolkit working end-to-end. All changes uncommitted. Rate limit contention with concurrent CC sessions remains an architectural limitation.
+**Session**: `20260223-185509-7473`

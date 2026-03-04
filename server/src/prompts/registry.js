@@ -10,6 +10,7 @@ class PromptRegistry {
   constructor() {
     this.prompts = new Map();
     this.judgePrompt = '';
+    this.counterJudgePrompt = '';
     this.agreeJudgePrompt = '';
     this.reconstructJudgePrompt = '';
     this.quizRecallJudgePrompt = '';
@@ -45,6 +46,12 @@ class PromptRegistry {
     const judgePath = path.join(__dirname, 'battle-judge.md');
     if (fs.existsSync(judgePath)) {
       this.judgePrompt = fs.readFileSync(judgePath, 'utf-8');
+    }
+
+    // Load counter judge prompt (evaluates philosopher's response)
+    const counterJudgePath = path.join(__dirname, 'battle-judge-counter.md');
+    if (fs.existsSync(counterJudgePath)) {
+      this.counterJudgePrompt = fs.readFileSync(counterJudgePath, 'utf-8');
     }
 
     // Load agree judge prompt
@@ -101,6 +108,13 @@ class PromptRegistry {
    */
   getJudgePrompt() {
     return this.judgePrompt;
+  }
+
+  /**
+   * Get the counter judge prompt (evaluates philosopher's response).
+   */
+  getCounterJudgePrompt() {
+    return this.counterJudgePrompt;
   }
 
   /**

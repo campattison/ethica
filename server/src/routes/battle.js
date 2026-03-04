@@ -346,9 +346,63 @@ Respond in character. Defend your philosophical position. Be rigorous but educat
 ${battle.shouldSignatureMove ? '\n[USE YOUR SIGNATURE MOVE — your conviction is being challenged at its core. Deploy your most powerful philosophical argument.]' : ''}
 Keep your response under 300 words.`;
 
+  // Capture philosopher's PREVIOUS statement (what the player is responding to)
+  const historyBeforeMove = sessionManager.getHistory(playerId, `battle:${philosopherId}`);
+  const lastPhilosopherStatement = [...historyBeforeMove].reverse().find(m => m.role === 'assistant');
+  const philosopherPrevStatement = lastPhilosopherStatement ? lastPhilosopherStatement.content : '';
+
   const history = sessionManager.getHistory(playerId, `battle:${philosopherId}`);
   sessionManager.addMessage(playerId, `battle:${philosopherId}`, 'user', `[${moveType}] ${finalArgument}`);
 
+  const isFirstExchange = battle.exchanges === 0;
+  const philName = battle.philosopher.name || philosopherId;
+
+  // Collect previous commentary for anti-repetition
+  const previousPlayerCommentary = battle.scores
+    .map(s => s.playerCommentary || s.commentary)
+    .filter(Boolean);
+  const previousCounterCommentary = battle.scores
+    .map(s => s.counterCommentary)
+    .filter(Boolean);
+
+  // ===== PHASE 1: Player judge (runs BEFORE philosopher responds) =====
+  // The player judge only needs the philosopher's previous statement + player's argument
+  res.write(`data: ${JSON.stringify({ type: 'judging', phase: 'player' })}\n\n`);
+
+  let playerJudgeScores;
+  try {
+    playerJudgeScores = await cliBridge.queryJudge(
+      promptRegistry.getJudgePrompt(),
+      philosopherPrevStatement,
+      finalArgument,
+      moveType,
+      philName,
+      previousPlayerCommentary
+    );
+  } catch (err) {
+    console.error('[Player Judge Error]', err.message);
+    playerJudgeScores = {
+      logical_validity: 5, engagement: 5, philosophical_precision: 5,
+      rhetorical_clarity: 5, originality: 5, dialectical_awareness: 5,
+      commentary: `[Judge error: ${err.message.slice(0, 120)}]`,
+      philosopher_reaction: 'The philosopher considers your words carefully.',
+    };
+  }
+
+  // Apply player's damage to philosopher (Phase 1 of engine)
+  const playerResult = battleEngine.applyPlayerAttack(
+    battleId, playerJudgeScores, moveType, finalArgument, frameworkTradition
+  );
+
+  // Send player judge result — client animates philosopher HP drop
+  res.write(`data: ${JSON.stringify({
+    type: 'player_judge_result',
+    judgeScores: playerJudgeScores,
+    damage: playerResult.damage,
+    battle: playerResult.battle,
+  })}\n\n`);
+
+  // ===== PHASE 2: Philosopher responds (streamed) =====
   let philosopherResponse = '';
 
   cliBridge
@@ -357,114 +411,83 @@ Keep your response under 300 words.`;
       res.write(`data: ${JSON.stringify({ type: 'text', text: chunk })}\n\n`);
     })
     .then(async () => {
-      // Save philosopher response
       sessionManager.addMessage(playerId, `battle:${philosopherId}`, 'assistant', philosopherResponse);
 
-      // Now get judge evaluation
-      res.write(`data: ${JSON.stringify({ type: 'judging' })}\n\n`);
+      // ===== PHASE 3: Counter judge (philosopher's retaliation) =====
+      let counterJudgeScores = null;
 
-      try {
-        // Collect previous commentary so the judge doesn't repeat itself
-        const previousCommentary = battle.scores
-          .map(s => s.commentary)
-          .filter(Boolean);
+      if (!isFirstExchange) {
+        res.write(`data: ${JSON.stringify({ type: 'judging', phase: 'counter' })}\n\n`);
 
-        const judgeScores = await cliBridge.queryJudge(
-          promptRegistry.getJudgePrompt(),
-          philosopherResponse,
-          finalArgument,
-          moveType,
-          battle.philosopher.name || philosopherId,
-          previousCommentary
-        );
-
-        // Process exchange in battle engine
-        const result = battleEngine.processExchange(
-          battleId,
-          judgeScores,
-          moveType,
-          finalArgument,
-          philosopherResponse,
-          frameworkTradition
-        );
-
-        res.write(`data: ${JSON.stringify({
-          type: 'result',
-          judgeScores,
-          damage: result.damage,
-          battle: result.battle,
-          combo: result.combo,
-          shouldSignatureMove: result.shouldSignatureMove,
-        })}\n\n`);
-
-        // If battle ended, include rewards
-        if (result.battle.status !== 'active') {
-          const reward = battleEngine.endBattle(battleId);
-          res.write(`data: ${JSON.stringify({ type: 'battle_end', reward })}\n\n`);
+        try {
+          counterJudgeScores = await cliBridge.queryCounterJudge(
+            promptRegistry.getCounterJudgePrompt(),
+            finalArgument,
+            philosopherResponse,
+            philName,
+            previousCounterCommentary
+          );
+        } catch (err) {
+          console.error('[Counter Judge Error]', err.message);
+          counterJudgeScores = {
+            logical_validity: 5, engagement: 5, philosophical_precision: 5,
+            rhetorical_clarity: 5, originality: 5, dialectical_awareness: 5,
+            commentary: `[Counter judge error: ${err.message.slice(0, 100)}]`,
+          };
         }
-
-        // Suggest moves for next round (runs while player reads judge overlay)
-        if (result.battle.status === 'active' && philosopherResponse) {
-          try {
-            const suggesterPrompt = promptRegistry.getMoveSuggesterPrompt();
-            if (suggesterPrompt) {
-              const suggestions = await cliBridge.querySuggestMoves(
-                suggesterPrompt,
-                ARGUMENT_FORMS,
-                philosopherResponse
-              );
-              res.write(`data: ${JSON.stringify({ type: 'move_suggestions', suggestions })}\n\n`);
-            }
-          } catch (suggestErr) {
-            console.warn('Move suggestion failed (non-fatal):', suggestErr.message);
-            // Non-fatal — client falls back to static menu
-          }
-        }
-
-        res.write(`data: ${JSON.stringify({ type: 'done' })}\n\n`);
-        res.end();
-      } catch (judgeErr) {
-        console.error('[Judge Error]', judgeErr.message, '| CLI:', JSON.stringify(cliBridge.getStatus()));
-        // Fallback: assign moderate scores
-        const fallbackScores = {
-          logical_validity: 5, engagement: 5, philosophical_precision: 5,
-          rhetorical_clarity: 5, originality: 5, dialectical_awareness: 5,
-          commentary: `[Judge error: ${judgeErr.message.slice(0, 120)}]`,
-          philosopher_reaction: 'The philosopher considers your words carefully.',
-        };
-        const result = battleEngine.processExchange(
-          battleId, fallbackScores, moveType, finalArgument, philosopherResponse, frameworkTradition
-        );
-        res.write(`data: ${JSON.stringify({
-          type: 'result', judgeScores: fallbackScores, damage: result.damage,
-          battle: result.battle, combo: result.combo, shouldSignatureMove: result.shouldSignatureMove,
-        })}\n\n`);
-        if (result.battle.status !== 'active') {
-          const reward = battleEngine.endBattle(battleId);
-          res.write(`data: ${JSON.stringify({ type: 'battle_end', reward })}\n\n`);
-        }
-        // Suggest moves for next round (fallback path)
-        if (result.battle.status === 'active' && philosopherResponse) {
-          try {
-            const suggesterPrompt = promptRegistry.getMoveSuggesterPrompt();
-            if (suggesterPrompt) {
-              const suggestions = await cliBridge.querySuggestMoves(
-                suggesterPrompt,
-                ARGUMENT_FORMS,
-                philosopherResponse
-              );
-              res.write(`data: ${JSON.stringify({ type: 'move_suggestions', suggestions })}\n\n`);
-            }
-          } catch (suggestErr) {
-            console.warn('Move suggestion failed (non-fatal):', suggestErr.message);
-          }
-        }
-        res.write(`data: ${JSON.stringify({ type: 'done' })}\n\n`);
-        res.end();
       }
+
+      // Finalize exchange (Phase 2 of engine — philosopher counter damage + win/lose)
+      const counterResult = battleEngine.applyPhilosopherCounter(
+        battleId, counterJudgeScores, philosopherResponse
+      );
+
+      // Send counter judge result — client animates player HP drop (if any)
+      if (!isFirstExchange && counterJudgeScores) {
+        res.write(`data: ${JSON.stringify({
+          type: 'counter_judge_result',
+          counterJudgeScores,
+          damage: counterResult.damage,
+          battle: counterResult.battle,
+        })}\n\n`);
+      }
+
+      // Send final result — battle state, combos, signature moves
+      res.write(`data: ${JSON.stringify({
+        type: 'result',
+        battle: counterResult.battle,
+        combo: counterResult.combo,
+        shouldSignatureMove: counterResult.shouldSignatureMove,
+      })}\n\n`);
+
+      // If battle ended, include rewards
+      if (counterResult.battle.status !== 'active') {
+        const reward = battleEngine.endBattle(battleId);
+        res.write(`data: ${JSON.stringify({ type: 'battle_end', reward })}\n\n`);
+      }
+
+      // Suggest moves for next round
+      if (counterResult.battle.status === 'active' && philosopherResponse) {
+        try {
+          const suggesterPrompt = promptRegistry.getMoveSuggesterPrompt();
+          if (suggesterPrompt) {
+            const suggestions = await cliBridge.querySuggestMoves(
+              suggesterPrompt, ARGUMENT_FORMS, philosopherResponse
+            );
+            res.write(`data: ${JSON.stringify({ type: 'move_suggestions', suggestions })}\n\n`);
+          }
+        } catch (suggestErr) {
+          console.warn('Move suggestion failed (non-fatal):', suggestErr.message);
+        }
+      }
+
+      res.write(`data: ${JSON.stringify({ type: 'done' })}\n\n`);
+      res.end();
     })
     .catch((err) => {
       console.error('Battle move error:', err.message);
+      // Still finalize the exchange with no counter damage so state doesn't get stuck
+      battleEngine.applyPhilosopherCounter(battleId, null, '');
       res.write(`data: ${JSON.stringify({ type: 'error', error: err.message })}\n\n`);
       res.end();
     });

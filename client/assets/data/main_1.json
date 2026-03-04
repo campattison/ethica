@@ -1783,6 +1783,90 @@
                  "width":64,
                  "x":768,
                  "y":1920
+                },
+                {
+                 "gid":194,
+                 "height":64,
+                 "id":72,
+                 "name":"",
+                 "properties":[
+                        {
+                         "name":"connects_to",
+                         "type":"string",
+                         "value":"cave"
+                        },
+                        {
+                         "name":"entrance_id",
+                         "type":"string",
+                         "value":"cave_1"
+                        },
+                        {
+                         "name":"is_building",
+                         "type":"bool",
+                         "value":false
+                        }],
+                 "rotation":0,
+                 "type":"entrance",
+                 "visible":true,
+                 "width":64,
+                 "x":384,
+                 "y":1664
+                },
+                {
+                 "gid":194,
+                 "height":64,
+                 "id":73,
+                 "name":"",
+                 "properties":[
+                        {
+                         "name":"connects_to",
+                         "type":"string",
+                         "value":"garden"
+                        },
+                        {
+                         "name":"entrance_id",
+                         "type":"string",
+                         "value":"garden_1"
+                        },
+                        {
+                         "name":"is_building",
+                         "type":"bool",
+                         "value":false
+                        }],
+                 "rotation":0,
+                 "type":"entrance",
+                 "visible":true,
+                 "width":64,
+                 "x":1920,
+                 "y":3200
+                },
+                {
+                 "gid":194,
+                 "height":64,
+                 "id":74,
+                 "name":"",
+                 "properties":[
+                        {
+                         "name":"connects_to",
+                         "type":"string",
+                         "value":"emotive_fields"
+                        },
+                        {
+                         "name":"entrance_id",
+                         "type":"string",
+                         "value":"emotive_fields_1"
+                        },
+                        {
+                         "name":"is_building",
+                         "type":"bool",
+                         "value":false
+                        }],
+                 "rotation":0,
+                 "type":"entrance",
+                 "visible":true,
+                 "width":64,
+                 "x":2432,
+                 "y":3840
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -2785,7 +2869,7 @@
          "y":0
         }],
  "nextlayerid":51,
- "nextobjectid":72,
+ "nextobjectid":75,
  "orientation":"orthogonal",
  "renderorder":"right-down",
  "tiledversion":"1.10.0",

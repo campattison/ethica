@@ -883,5 +883,137 @@
         }
       }
     ]
+  },
+  "28": {
+    "frame": 20,
+    "animationKeyPrefix": "NPC_3",
+    "events": [
+      {
+        "requires": ["TRAINER_NOT_DEFEATED"],
+        "type": "MESSAGE",
+        "data": {
+          "messages": [
+            "No rule or principle can tell you what to do here.",
+            "You must see what the situation requires. That is phronesis."
+          ]
+        }
+      },
+      {
+        "requires": ["TRAINER_NOT_DEFEATED"],
+        "type": "DEBATE",
+        "data": {
+          "philosopherId": "mcdowell"
+        }
+      },
+      {
+        "requires": ["TRAINER_DEFEATED"],
+        "type": "MESSAGE",
+        "data": {
+          "messages": [
+            "You saw what the situation demanded without reaching for a rule.",
+            "That perceptual sensitivity is the beginning of practical wisdom."
+          ]
+        }
+      }
+    ]
+  },
+  "29": {
+    "frame": 50,
+    "animationKeyPrefix": "NPC_6",
+    "events": [
+      {
+        "requires": ["TRAINER_NOT_DEFEATED"],
+        "type": "MESSAGE",
+        "data": {
+          "messages": [
+            "Imagine a person devoted entirely to moral perfection.",
+            "Would you actually want to spend time with them? I think not."
+          ]
+        }
+      },
+      {
+        "requires": ["TRAINER_NOT_DEFEATED"],
+        "type": "DEBATE",
+        "data": {
+          "philosopherId": "wolf"
+        }
+      },
+      {
+        "requires": ["TRAINER_DEFEATED"],
+        "type": "MESSAGE",
+        "data": {
+          "messages": [
+            "You showed that moral seriousness and a rich life can coexist.",
+            "Perhaps the moral saint could learn something from you after all."
+          ]
+        }
+      }
+    ]
+  },
+  "30": {
+    "frame": 20,
+    "animationKeyPrefix": "NPC_3",
+    "events": [
+      {
+        "requires": ["TRAINER_NOT_DEFEATED"],
+        "type": "MESSAGE",
+        "data": {
+          "messages": [
+            "Moral life cannot be reduced to a single principle.",
+            "The good, the right, and the virtuous pull in different directions."
+          ]
+        }
+      },
+      {
+        "requires": ["TRAINER_NOT_DEFEATED"],
+        "type": "DEBATE",
+        "data": {
+          "philosopherId": "dewey"
+        }
+      },
+      {
+        "requires": ["TRAINER_DEFEATED"],
+        "type": "MESSAGE",
+        "data": {
+          "messages": [
+            "You respected the complexity of moral experience.",
+            "That is no small achievement where others would simplify."
+          ]
+        }
+      }
+    ]
+  },
+  "31": {
+    "frame": 30,
+    "animationKeyPrefix": "NPC_4",
+    "events": [
+      {
+        "requires": ["TRAINER_NOT_DEFEATED"],
+        "type": "MESSAGE",
+        "data": {
+          "messages": [
+            "When you say something is 'good,' you express an attitude.",
+            "But there is more to it than Ayer admits. Let me show you."
+          ]
+        }
+      },
+      {
+        "requires": ["TRAINER_NOT_DEFEATED"],
+        "type": "DEBATE",
+        "data": {
+          "philosopherId": "stevenson"
+        }
+      },
+      {
+        "requires": ["TRAINER_DEFEATED"],
+        "type": "MESSAGE",
+        "data": {
+          "messages": [
+            "Your words carried both descriptive truth and emotive force.",
+            "I find my attitudes... genuinely shifted."
+          ]
+        }
+      }
+    ]
   }
 }
